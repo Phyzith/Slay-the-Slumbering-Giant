@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using DG.Tweening;
+using System.Collections.Generic;
 
 public class UIManager : MonoBehaviour
 {
@@ -31,6 +32,12 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Canvas combatUI;
     [SerializeField] private TMP_Text messageUI;
 
+    // Cards
+    private Dictionary<GearType, GameObject> equippedCards = new();
+
+    // Types of Gear
+    public enum GearType { Weapon, Armor }
+
     // Constants
     public float UI_MOVE_DISTANCE = 9999f;
     public float CHAR_WALK_DURATION = 5f;
@@ -55,11 +62,16 @@ public class UIManager : MonoBehaviour
 
     // Other
     private int combatUIVersion;
+    int numLootCards = 0;
 
 // -- START --------------------
 
     void Start() 
     {
+        // equips the starting weapons
+        EquipGearCard(GearType.Weapon, playerController.playerWeapon.name, $"Deals 1 to {playerController.playerWeapon.weaponDie} Damage");
+        EquipGearCard(GearType.Armor, playerController.playerArmor.name, $"Protects against 1 to {playerController.playerWeapon.weaponDie} Damage");
+
         // sets the original position of all the combat ui
         toolbarPanelOrigPos = toolbarPanel.transform.position;
         playerHealthSliderOrigPos = playerHealthSlider.transform.position;
@@ -112,7 +124,7 @@ public class UIManager : MonoBehaviour
 
 // -- CARDS --------------------
 
-    public void createGearCard(string name, string description) 
+    public GameObject createGearCard(string name, string description) 
     {
         GameObject gearCard = Instantiate(gearCardTemplate, gearPanel);
         
@@ -121,46 +133,70 @@ public class UIManager : MonoBehaviour
 
         if (nameText != null) {nameText.GetComponent<TMP_Text>().text = name;}
         if (descriptionText != null) {descriptionText.GetComponent<TMP_Text>().text = description;}
+
+        return gearCard;
     }
 
-    private void createLootCard(string name, string description) 
+    public void EquipGearCard(GearType type, string name, string description)
     {
-        GameObject lootCard = Instantiate(lootCardTemplate, lootPanel);
-        
-        Transform nameText = lootCard.transform.Find("Name");
-        Transform descriptionText = lootCard.transform.Find("Description");
-        Transform claimButtonTransform = lootCard.transform.Find("ClaimButton");
-        Transform discardButtonTransform = lootCard.transform.Find("DiscardButton");
-        Button claimButton = claimButtonTransform.GetComponent<Button>();
-        Button discardButton = discardButtonTransform.GetComponent<Button>();
+        if (equippedCards.TryGetValue(type, out var old) && old != null)
+            Destroy(old);
 
-        if (nameText != null) {nameText.GetComponent<TMP_Text>().text = name;}
-        if (descriptionText != null) {descriptionText.GetComponent<TMP_Text>().text = description;}
-
-        claimButton.onClick.AddListener(() => OnDynamicButtonClicked(claimButton));
-        discardButton.onClick.AddListener(() => OnDynamicButtonClicked(discardButton));
+        equippedCards[type] = createGearCard(name, description);
     }
 
-    private void loadCharacterSprites(string enemyName)
+    private void createLootCard(GearType type, string name, string description, object item)
     {
-    playerImage.sprite = Resources.Load<Sprite>("Graphics/Characters/Player");
-    enemyImage.sprite = Resources.Load<Sprite>($"Graphics/Characters/{enemyName}");
-    }
-
-    private void OnDynamicButtonClicked(Button clickedButton)
-    {
-        Debug.Log($"({clickedButton.name}) was clicked!");
-        
-        if (clickedButton.name == "ClaimButton") 
+        if (name != "Nothing") 
         {
-            string description = clickedButton.transform.parent.Find("Description").GetComponent<TextMeshProUGUI>().text;
-            createGearCard(combatManager.enemy.weapon.name, description);
-            playerController.playerWeapon = new Weapon(combatManager.enemy.weapon.name, combatManager.enemy.weapon.weaponDie);
-            Destroy(clickedButton.transform.parent.gameObject);
-        } else if (clickedButton.name == "DiscardButton")
-        {
-            Destroy(clickedButton.transform.parent.gameObject);
+            numLootCards++;
+            GameObject lootCard = Instantiate(lootCardTemplate, lootPanel);
+
+            var nameText = lootCard.transform.Find("Name")?.GetComponent<TMP_Text>();
+            var descriptionText = lootCard.transform.Find("Description")?.GetComponent<TMP_Text>();
+            Button claimButton = lootCard.transform.Find("ClaimButton").GetComponent<Button>();
+            Button discardButton = lootCard.transform.Find("DiscardButton").GetComponent<Button>();
+
+            if (nameText != null) nameText.text = name;
+            if (descriptionText != null) descriptionText.text = description;
+
+            claimButton.onClick.AddListener(() =>
+            {
+                Debug.Log($"Claim clicked: {type}");
+                numLootCards--;
+                if (numLootCards == 0) {playerController.canExplore = true;}
+                OnClaimClicked(type, lootCard, name, description, item);
+            });
+            discardButton.onClick.AddListener(() => 
+            {
+                numLootCards--;
+                if (numLootCards == 0) {playerController.canExplore = true;}
+                Destroy(lootCard);
+            });
         }
+    }
+
+    private void OnClaimClicked(GearType type, GameObject lootCard, string name, string description, object item)
+    {
+        // Remove the old card for this slot only
+        if (equippedCards.TryGetValue(type, out var old) && old != null)
+            Destroy(old);
+
+        EquipGearCard(type, name, description);
+
+        switch (type)
+        {
+            case GearType.Weapon:
+                var w = (Weapon)item;
+                playerController.playerWeapon = new Weapon(w.name, w.weaponDie);
+                break;
+            case GearType.Armor:
+                var a = (Armor)item;
+                playerController.playerArmor = new Armor(a.name, a.armorDie); // adjust to your class
+                break;
+        }
+
+        Destroy(lootCard);
     }
 
 // -- CHARACTER ANIMATION --------------------
@@ -235,6 +271,8 @@ public class UIManager : MonoBehaviour
 
     public async void disableCombatUI() 
     {
+        playerController.canExplore = true;
+
         int myVersion = ++combatUIVersion;
 
         // enables the exploration ui
@@ -262,12 +300,12 @@ public class UIManager : MonoBehaviour
         enemyImage.rectTransform.anchoredPosition  = enemyImageOrigPos;
         playerImage.rectTransform.anchoredPosition = playerImageOrigPos;
         backgroundPanel.GetComponent<CanvasGroup>().alpha = 1f;
-
-        //lootEnemy();
     }
 
     public void enableCombatUI()
     {
+        playerController.canExplore = false;
+
         combatUIVersion++;                          
 
         combatManager.setNewEnemy();
@@ -330,14 +368,10 @@ public class UIManager : MonoBehaviour
 
     public void lootEnemy() 
     {
-        int numCards = 0;
+        playerController.canExplore = false;
         lootPanel.gameObject.SetActive(true);
-
-        createLootCard(combatManager.enemy.weapon.name, $"Deals 1 to {combatManager.enemy.weapon.weaponDie} Damage"); // adds the enemies weapon to the loot pool
-        numCards++;
-
-        createLootCard(combatManager.enemy.armor.name, $"Protects against 1 to {combatManager.enemy.armor.armorDie} Damage"); // adds the enemies armor to the loot pool
-        numCards++;
+        createLootCard(GearType.Weapon, combatManager.enemy.weapon.name, $"Deals 1 to {combatManager.enemy.weapon.weaponDie} Damage", combatManager.enemy.weapon); // adds the enemies weapon to the loot pool
+        createLootCard(GearType.Armor, combatManager.enemy.armor.name, $"Protects against 1 to {combatManager.enemy.armor.armorDie} Damage", combatManager.enemy.armor); // adds the enemies armor to the loot pool
     }
 
     public void characterDeath(Image characterImage) {
@@ -361,7 +395,7 @@ public class UIManager : MonoBehaviour
         rect.localPosition -= deltaPosition;
     }
 
-// -- Message UI --------------------
+// -- MESSAGE UI --------------------
 
     public void SendMessage(string message, int fontSize, Color fontColor, float xPosition, float yPositionOffset)
     {
@@ -385,6 +419,14 @@ public class UIManager : MonoBehaviour
         seq.Append(newMessage.transform.DOMove(endPosition, UI_MOVE_DURATION).SetEase(Ease.InOutQuad));
         seq.AppendInterval(.5f);
         seq.Append(newMessage.DOFade(0f, 0.5f));
+    }
+
+// -- CHARACTER UI --------------------
+
+    public void loadCharacterSprites(string enemyName)
+    {
+        playerImage.sprite = Resources.Load<Sprite>("Graphics/Characters/Player");
+        enemyImage.sprite = Resources.Load<Sprite>($"Graphics/Characters/{enemyName}");
     }
 }
 

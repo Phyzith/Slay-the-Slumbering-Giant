@@ -30,6 +30,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 currentVelocity = Vector3.zero;
     private Vector3 targetPosition = Vector3.zero;
     private Vector3Int currentCellPos;
+    public bool canExplore = true;
 
     [Header("Buttons")]
     [SerializeField] private Button stayButton;
@@ -47,7 +48,7 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         // all functions that trigger upon a mouseclick
-        if (Input.GetMouseButtonDown(0)) {
+        if (Input.GetMouseButtonDown(0) && canExplore) {
             Vector3Int selectedHexPos = getSelectedHexCellPos();
             Vector3 selectedHexWorldCenter = targetTilemap.GetCellCenterWorld(selectedHexPos);
             CustomHex selectedHex = targetTilemap.GetTile<CustomHex>(selectedHexPos);
@@ -73,7 +74,7 @@ public class PlayerController : MonoBehaviour
         Vector3Int cellPos = targetTilemap.WorldToCell(mouseWorldPos);
 
         TileBase clickedTile = targetTilemap.GetTile(cellPos);
-          Debug.Log($"Tile type: {clickedTile.GetType()}");
+        Debug.Log($"Tile type: {clickedTile.GetType()}");
 
         if (clickedTile != null)
         {

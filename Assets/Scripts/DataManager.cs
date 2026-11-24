@@ -28,6 +28,8 @@ public class DataManager : MonoBehaviour
         data.playerPosition = player.transform.position;
         data.playerRotation = player.transform.rotation;
         data.movement = playerController.playerMovement;
+        data.playerWeapon = playerController.playerWeapon;
+        data.playerArmor = playerController.playerArmor;
 
         string json = JsonUtility.ToJson(data);
         File.WriteAllText(Application.dataPath + "/playerData.json", json);
@@ -42,5 +44,7 @@ public class DataManager : MonoBehaviour
         player.transform.position = data.playerPosition;
         player.transform.rotation = data.playerRotation;
         playerController.playerMovement = data.movement;
+        playerController.playerWeapon = data.playerWeapon;
+        playerController.playerArmor = data.playerArmor;
     }
 }

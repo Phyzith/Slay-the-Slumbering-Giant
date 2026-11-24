@@ -22,7 +22,6 @@ public class CombatManager : MonoBehaviour
     void Start()
     {
         initializeEnemyList();
-        initializeCombat();
         attackButton.onClick.AddListener(attack);
         fleeButton.onClick.AddListener(flee);
         convinceButton.onClick.AddListener(convince);
@@ -67,6 +66,7 @@ public class CombatManager : MonoBehaviour
             uiManager.characterDeath(uiManager.enemyImage);
             uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.white, Screen.width / 2, -Screen.height / 8);
             replenishMovement();
+            uiManager.lootEnemy();
             return;
         }
 
@@ -147,12 +147,6 @@ public class CombatManager : MonoBehaviour
         enemies.Add(potMan);
     }
 
-    void initializeCombat() 
-    {
-        uiManager.createGearCard(playerController.playerWeapon.name, $"Deals 1 to {playerController.playerWeapon.weaponDie} Damage");
-        uiManager.createGearCard(playerController.playerArmor.name, $"Protects against 1 to {playerController.playerArmor.armorDie} Damage");
-    }
-
     public void setNewEnemy()
     {
         enemy = new Enemy(enemies[Random.Range(1, enemies.Count)]);
@@ -162,6 +156,8 @@ public class CombatManager : MonoBehaviour
     public void GiantCombat()
     {
         enemy = new Enemy(enemies[0]);
+        uiManager.loadCharacterSprites("Slumbering Giant");
+
     }
 
     private void replenishMovement() {playerController.playerMovement = Mathf.Min(playerController.playerMovement += playerController.maxPlayerMovement, playerController.maxPlayerMovement);}
