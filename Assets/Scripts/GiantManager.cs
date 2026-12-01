@@ -14,6 +14,7 @@ public class GiantManager : MonoBehaviour
     private Vector3Int giantCell;
     public Vector3 giantPos;
     private CustomHex giantHex;
+    public int bossPhase;
 
     static readonly Vector3Int[] EvenColDirs =
     {

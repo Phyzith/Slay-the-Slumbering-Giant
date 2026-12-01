@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI; 
+using UnityEngine.SceneManagement;
 
 public class CombatManager : MonoBehaviour
 {
     [SerializeField] private UIManager uiManager;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private GiantManager giantManager;
+    [SerializeField] private DataManager dataManager;
     private List<Enemy> enemies = new List<Enemy>();
     public Enemy enemy;
 
@@ -60,6 +62,8 @@ public class CombatManager : MonoBehaviour
         uiManager.SendMessage($"-{damage}", 100, Color.red, uiManager.enemyImage.transform.position.x, 0);
         uiManager.attackAnimation(true);
         await Awaitable.WaitForSecondsAsync(1.0f, destroyCancellationToken);
+        
+        //if (enemy.
 
         if (enemy.health <= 0) { // checks to see if the enemy is dead
             uiManager.disableCombatUI();
@@ -112,7 +116,7 @@ public class CombatManager : MonoBehaviour
             replenishMovement();
         } else 
         {
-            uiManager.SendMessage("They Arent Friendly!", 100, Color.red, Screen.width / 2, Screen.height / 8);
+            uiManager.SendMessage("They Aren't Friendly!", 100, Color.red, Screen.width / 2, Screen.height / 8);
             enemyAttack();
         }
 
@@ -132,6 +136,8 @@ public class CombatManager : MonoBehaviour
             uiManager.characterDeath(uiManager.playerImage);
             uiManager.enemyWalkOffscreen();
             uiManager.disableCombatUI();
+            dataManager.ResetData();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 1);
             return;
         }
     }

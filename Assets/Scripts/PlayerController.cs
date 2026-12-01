@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI; 
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
@@ -8,6 +9,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private UIManager uiManager;
     [SerializeField] private GiantManager giantManager;
     [SerializeField] private CombatManager combatManager;
+    [SerializeField] private DataManager dataManager;
 
     [Header("Player Settings")]
     public int maxHealth = 5;
@@ -47,6 +49,11 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         // all functions that trigger upon a mouseclick
+        if (health <= 0) {
+            dataManager.ResetData();
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 1);
+            Debug.Log($"Test");
+        }
         if (Input.GetMouseButtonDown(0)) {
             Vector3Int selectedHexPos = getSelectedHexCellPos();
             Vector3 selectedHexWorldCenter = targetTilemap.GetCellCenterWorld(selectedHexPos);
