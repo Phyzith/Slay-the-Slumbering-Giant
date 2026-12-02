@@ -139,12 +139,25 @@ public class CombatManager : MonoBehaviour
     // creates a list of random enemies to fight
     void initializeEnemyList()
     {
+        // parameters: name, health, maxHealth, weapon, armor
         Enemy slumberingGiant = new Enemy("Slumbering Giant", 10, 10, Gear.shortSword, Gear.leatherArmor); // keep the slumbering giant at index 0 of the list
         enemies.Add(slumberingGiant);
         Enemy fishMan = new Enemy("Fish Man", 3, 3, Gear.shortSword, Gear.noArmor);
         enemies.Add(fishMan);
         Enemy potMan = new Enemy("Pot Man", 3, 3, Gear.shortBow, Gear.leatherArmor);
         enemies.Add(potMan);
+        Enemy potLady = new Enemy("Pot Lady", 3, 3, Gear.wand, Gear.noArmor);
+        enemies.Add(potLady);
+        Enemy traveler = new Enemy("Traveler", 4, 4, Gear.shortSword, Gear.leatherArmor);
+        enemies.Add(traveler);
+        Enemy rogueKnight = new Enemy("Rogue Knight", 5, 5, Gear.longSword, Gear.plateMail);
+        enemies.Add(rogueKnight);
+        Enemy barrelBoy = new Enemy("Barrel Boy", 2, 2, Gear.knife, Gear.leakyBarrel);
+        enemies.Add(barrelBoy);
+        Enemy jester = new Enemy("Jester", 2, 2, Gear.bootSpikes, Gear.fiveOfDiamonds);
+        enemies.Add(jester);
+        Enemy sawMan = new Enemy("Saw Man", 2, 2, Gear.saw, Gear.shieldMask);
+        enemies.Add(sawMan);
     }
 
     public void setNewEnemy()

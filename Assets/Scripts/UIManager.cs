@@ -103,7 +103,7 @@ public class UIManager : MonoBehaviour
         float percentMovement = (float)playerController.playerMovement/(float)playerController.maxPlayerMovement;
 
         movementSlider.value = Mathf.MoveTowards(movementSlider.value, percentMovement, .15f * Time.deltaTime);
-        movementText.text = $"{playerController.playerMovement} / {playerController.maxPlayerMovement}";
+        movementText.text = $"Movement: {playerController.playerMovement} / {playerController.maxPlayerMovement}";
     }
 
     void updatePlayerHealthUI() 
@@ -111,7 +111,7 @@ public class UIManager : MonoBehaviour
         float percentHealth = (float)playerController.health/(float)playerController.maxHealth;
 
         playerHealthSlider.value = Mathf.MoveTowards(playerHealthSlider.value, percentHealth, .15f * Time.deltaTime);
-        playerHealthText.text = $"{playerController.health} / {playerController.maxHealth}";
+        playerHealthText.text = $"Health: {playerController.health} / {playerController.maxHealth}";
     }
 
     void updateEnemyHealthUI()
