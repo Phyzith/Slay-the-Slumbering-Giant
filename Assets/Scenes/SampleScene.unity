@@ -6405,6 +6405,7 @@ MonoBehaviour:
   uiManager: {fileID: 1389554033}
   giantManager: {fileID: 1389554039}
   combatManager: {fileID: 1389554034}
+  dataManager: {fileID: 1389554032}
   maxHealth: 5
   health: 5
   maxPlayerMovement: 9
@@ -6489,6 +6490,7 @@ MonoBehaviour:
   uiManager: {fileID: 1389554033}
   playerController: {fileID: 1389554027}
   giantManager: {fileID: 1389554039}
+  dataManager: {fileID: 0}
   enemy:
     name: 
     maxHealth: 0
@@ -6502,6 +6504,8 @@ MonoBehaviour:
   attackButton: {fileID: 211452592}
   fleeButton: {fileID: 1256102227}
   convinceButton: {fileID: 31564788}
+  isBossFight: 0
+  hasStartedBossFight: 0
 --- !u!114 &1389554039
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6517,7 +6521,9 @@ MonoBehaviour:
   playerController: {fileID: 1389554027}
   player: {fileID: 1389554026}
   tilemap: {fileID: 458674618}
+  giantCell: {x: 0, y: 0, z: 0}
   giantPos: {x: 0, y: 0, z: 0}
+  bossPhase: 0
 --- !u!1 &1448328776
 GameObject:
   m_ObjectHideFlags: 0

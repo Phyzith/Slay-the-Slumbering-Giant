@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI; 
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
@@ -8,6 +9,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private UIManager uiManager;
     [SerializeField] private GiantManager giantManager;
     [SerializeField] private CombatManager combatManager;
+    [SerializeField] private DataManager dataManager;
 
     [Header("Player Settings")]
     public int maxHealth = 5;
@@ -48,6 +50,10 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         // all functions that trigger upon a mouseclick
+        if (health <= 0) {
+            if (dataManager != null) dataManager.ResetData();
+            SceneManager.LoadScene(0);
+        }
         if (Input.GetMouseButtonDown(0) && canExplore) {
             Vector3Int selectedHexPos = getSelectedHexCellPos();
             Vector3 selectedHexWorldCenter = targetTilemap.GetCellCenterWorld(selectedHexPos);
@@ -107,7 +113,9 @@ public class PlayerController : MonoBehaviour
     {
         transform.position = Vector3.SmoothDamp(transform.position, hexPos, ref currentVelocity, moveTime);
 
-        if (hexPos == giantManager.giantPos)
+        bool hasArrived = Vector3.Distance(transform.position, hexPos) < 0.05f;
+
+        if (hasArrived && currentCellPos == giantManager.giantCell && !combatManager.hasStartedBossFight)
         {
             Debug.Log("THE GIANT IS HERE NO WAY!!!");
             combatManager.GiantCombat();

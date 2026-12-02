@@ -34,6 +34,17 @@ public class DataManager : MonoBehaviour
         string json = JsonUtility.ToJson(data);
         File.WriteAllText(Application.dataPath + "/playerData.json", json);
     }
+    
+    public void ResetData() {
+        Data data = new Data();
+        data.health = 5;
+        data.playerPosition = player.transform.position;
+        data.playerRotation = player.transform.rotation;
+        data.movement = 2;
+
+        string json = JsonUtility.ToJson(data);
+        File.WriteAllText(Application.dataPath + "/playerData.json", json);
+    }
 
     void LoadData() 
     {
