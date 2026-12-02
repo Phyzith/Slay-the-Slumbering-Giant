@@ -4,6 +4,8 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI; 
 
+
+
 public class GiantManager : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
@@ -11,7 +13,7 @@ public class GiantManager : MonoBehaviour
     
 
     public Tilemap tilemap;
-    private Vector3Int giantCell;
+    public Vector3Int giantCell;
     public Vector3 giantPos;
     private CustomHex giantHex;
     public int bossPhase;
@@ -91,6 +93,11 @@ public class GiantManager : MonoBehaviour
 
         int index = Mathf.RoundToInt(angle / 60f) % 6;
         return Compass6[index];
+    }
+    
+    void nextPhase() {
+        bossPhase++;
+        
     }
 
     void printGiantLocation() {Debug.Log($"Giant Location: Cell {giantCell}, Pos {giantPos}, Hex {giantHex}, Direction {getGiantCompassDirection()}");}

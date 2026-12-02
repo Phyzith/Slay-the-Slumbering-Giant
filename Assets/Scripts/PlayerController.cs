@@ -50,9 +50,8 @@ public class PlayerController : MonoBehaviour
     {
         // all functions that trigger upon a mouseclick
         if (health <= 0) {
-            dataManager.ResetData();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 1);
-            Debug.Log($"Test");
+            if (dataManager != null) dataManager.ResetData();
+            SceneManager.LoadScene(0);
         }
         if (Input.GetMouseButtonDown(0)) {
             Vector3Int selectedHexPos = getSelectedHexCellPos();
@@ -113,7 +112,9 @@ public class PlayerController : MonoBehaviour
     {
         transform.position = Vector3.SmoothDamp(transform.position, hexPos, ref currentVelocity, moveTime);
 
-        if (hexPos == giantManager.giantPos)
+        bool hasArrived = Vector3.Distance(transform.position, hexPos) < 0.05f;
+
+        if (hasArrived && currentCellPos == giantManager.giantCell && !combatManager.hasStartedBossFight)
         {
             Debug.Log("THE GIANT IS HERE NO WAY!!!");
             combatManager.GiantCombat();
