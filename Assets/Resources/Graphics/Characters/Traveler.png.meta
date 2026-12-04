@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fc70df16628d47f0db99f236ca350ba0
+guid: 064462f266fbffd4085e0cd33640488e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8318104253766644344
-    second: Dreaming Giant_0
+      213: 3196717947256840578
+    second: BackpackTraveler_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,30 +98,17 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Dreaming Giant_0
+      name: BackpackTraveler_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 800
-        height: 1093
+        x: 5
+        y: 15
+        width: 788
+        height: 1064
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8723d626fb7df6370800000000000000
-      internalID: 8318104253766644344
+      spriteID: 2812c5d39060d5c20800000000000000
+      internalID: 3196717947256840578
       vertices: []
       indices: 
       edges: []
@@ -150,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Dreaming Giant_0: 8318104253766644344
+      BackpackTraveler_0: 3196717947256840578
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

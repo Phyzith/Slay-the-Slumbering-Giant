@@ -31,6 +31,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Canvas explorationUI;
     [SerializeField] private Canvas combatUI;
     [SerializeField] private TMP_Text messageUI;
+    [SerializeField] private GameObject pauseUI;
 
     // Cards
     private Dictionary<GearType, GameObject> equippedCards = new();
@@ -52,7 +53,6 @@ public class UIManager : MonoBehaviour
     private Vector3 playerHealthTextOrigPos;
     private Vector3 enemyHealthSliderOrigPos;
     private Vector3 enemyHealthTextOrigPos;
-    
 
     // Character Original Data
     private Color enemyImageOrigColor;
@@ -63,6 +63,7 @@ public class UIManager : MonoBehaviour
     // Other
     private int combatUIVersion;
     int numLootCards = 0;
+    public static bool isPaused = false;
 
 // -- START --------------------
 
@@ -96,6 +97,14 @@ public class UIManager : MonoBehaviour
         updateMovementUI();
         updatePlayerHealthUI();
         updateEnemyHealthUI();
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (isPaused)
+                ResumeGame();
+            else
+                PauseGame();
+        }
     }
 
     void updateMovementUI() 
@@ -428,6 +437,23 @@ public class UIManager : MonoBehaviour
         playerImage.sprite = Resources.Load<Sprite>("Graphics/Characters/Player");
         enemyImage.sprite = Resources.Load<Sprite>($"Graphics/Characters/{enemyName}");
     }
+
+// -- Pause --------------------
+
+    public void PauseGame()
+    {
+        pauseUI.SetActive(true);
+        Time.timeScale = 0f;
+        isPaused = true;
+    }
+
+    public void ResumeGame()
+    {
+        pauseUI.SetActive(false);
+        Time.timeScale = 1f;
+        isPaused = false;
+    }
+
 }
 
 

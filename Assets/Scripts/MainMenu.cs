@@ -14,4 +14,10 @@ public class MainMenu : MonoBehaviour
         Debug.Log("Quit triggered!");
         Application.Quit();
     }
+
+    public void ToMenu()
+    {
+        Debug.Log("Menu triggered!");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 1);
+    }
 }
