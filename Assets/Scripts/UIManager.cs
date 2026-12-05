@@ -12,6 +12,7 @@ public class UIManager : MonoBehaviour
     // Managers
     [SerializeField] private PlayerController playerController;
     [SerializeField] private CombatManager combatManager;
+    [SerializeField] private GiantManager giantManager;
 
     // UI
     [SerializeField] private GameObject backgroundPanel;
@@ -32,6 +33,9 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Canvas combatUI;
     [SerializeField] private TMP_Text messageUI;
     [SerializeField] private GameObject pauseUI;
+    [SerializeField] private GameObject tutorialUI;
+    [SerializeField] private GameObject combatTutorialUI;
+    [SerializeField] private GameObject compassUI;
 
     // Cards
     private Dictionary<GearType, GameObject> equippedCards = new();
@@ -64,11 +68,17 @@ public class UIManager : MonoBehaviour
     private int combatUIVersion;
     int numLootCards = 0;
     public static bool isPaused = false;
+    public bool isTutorialActive = true;
 
 // -- START --------------------
 
     void Start() 
     {
+        if (isTutorialActive)
+        {
+            tutorialUI.SetActive(true);
+        }
+
         // equips the starting weapons
         EquipGearCard(GearType.Weapon, playerController.playerWeapon.name, $"Deals 1 to {playerController.playerWeapon.weaponDie} Damage");
         EquipGearCard(GearType.Armor, playerController.playerArmor.name, $"Protects against 1 to {playerController.playerWeapon.weaponDie} Damage");
@@ -112,7 +122,7 @@ public class UIManager : MonoBehaviour
         float percentMovement = (float)playerController.playerMovement/(float)playerController.maxPlayerMovement;
 
         movementSlider.value = Mathf.MoveTowards(movementSlider.value, percentMovement, .15f * Time.deltaTime);
-        movementText.text = $"{playerController.playerMovement} / {playerController.maxPlayerMovement}";
+        movementText.text = $"{playerController.playerMovement} / {playerController.maxPlayerMovement} Movement";
     }
 
     void updatePlayerHealthUI() 
@@ -120,7 +130,7 @@ public class UIManager : MonoBehaviour
         float percentHealth = (float)playerController.health/(float)playerController.maxHealth;
 
         playerHealthSlider.value = Mathf.MoveTowards(playerHealthSlider.value, percentHealth, .15f * Time.deltaTime);
-        playerHealthText.text = $"{playerController.health} / {playerController.maxHealth}";
+        playerHealthText.text = $"{playerController.health} / {playerController.maxHealth} Health";
     }
 
     void updateEnemyHealthUI()
@@ -128,7 +138,7 @@ public class UIManager : MonoBehaviour
         float percentHealth = (float)combatManager.enemy.health/(float)combatManager.enemy.maxHealth;
 
         enemyHealthSlider.value = Mathf.MoveTowards(enemyHealthSlider.value, percentHealth, .15f * Time.deltaTime);
-        enemyHealthText.text = $"{combatManager.enemy.name}: {combatManager.enemy.health} / {combatManager.enemy.maxHealth}";
+        enemyHealthText.text = $"{combatManager.enemy.name}: {combatManager.enemy.health} / {combatManager.enemy.maxHealth} Health";
     }
 
 // -- CARDS --------------------
@@ -313,6 +323,12 @@ public class UIManager : MonoBehaviour
 
     public void enableCombatUI()
     {
+        if (isTutorialActive)
+        {
+            combatTutorialUI.SetActive(true);
+            isTutorialActive = false;
+        }
+
         playerController.canExplore = false;
 
         combatUIVersion++;                          
@@ -454,6 +470,42 @@ public class UIManager : MonoBehaviour
         isPaused = false;
     }
 
+// -- Compass UI --------------------
+
+    public void SetCompassDirection(string compassDir)
+    {
+        // "N", "NE", "SE", "S", "SW", "NW"
+        switch (compassDir)
+        {
+            case "N":
+                rotateCompass(0f);
+                break;
+            case "NE":
+                rotateCompass(315);
+                break;
+            case "SE":
+                rotateCompass(225f);
+                break;
+            case "S":
+                rotateCompass(180f);
+                break;
+            case "SW":
+                rotateCompass(135f);
+                break;
+            case "NW":
+                rotateCompass(45f);
+                break;
+            default:
+                // Runs if none of the above cases match
+                Debug.Log("Unknown state.");
+                break;
+        }
+    }
+
+    private void rotateCompass(float rotation)
+    {
+        compassUI.transform.DOLocalRotate(new Vector3(0, 0, rotation), 0.5f); 
+    }
 }
 
 

@@ -1,1 +1,1 @@
-{"health":2,"playerPosition":{"x":1.4999992847442627,"y":0.8659761548042297,"z":0.0},"playerRotation":{"x":0.7071068286895752,"y":0.0,"z":0.0,"w":0.7071068286895752},"movement":9,"playerWeapon":{"name":"Saw","weaponDie":8},"playerArmor":{"name":"Shield Mask","armorDie":8}}
+{"health":4,"playerPosition":{"x":2.2499988079071045,"y":0.4329884350299835,"z":0.0},"playerRotation":{"x":0.7071068286895752,"y":0.0,"z":0.0,"w":0.7071068286895752},"movement":9,"playerWeapon":{"name":"Long Swords","weaponDie":8},"playerArmor":{"name":"Plate Mail","armorDie":8},"isTutorialActive":false}

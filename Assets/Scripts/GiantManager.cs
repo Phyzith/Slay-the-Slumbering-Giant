@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class GiantManager : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private UIManager uiManager;
     [SerializeField] private GameObject player;
     
 
@@ -81,7 +82,7 @@ public class GiantManager : MonoBehaviour
 
     public string getGiantCompassDirection()
     {
-        string[] Compass6 = { "N", "NE", "SE", "S", "SW", "NW" };
+        string[] Compass6 = {"N", "NE", "SE", "S", "SW", "NW"};
 
         Vector3 toGiant = giantPos - player.transform.position;
 

@@ -8,4 +8,5 @@ public class Data
     public int movement;
     public Weapon playerWeapon;
     public Armor playerArmor;
+    public bool isTutorialActive;
 }

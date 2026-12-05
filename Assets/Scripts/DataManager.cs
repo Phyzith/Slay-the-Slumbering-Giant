@@ -7,6 +7,7 @@ public class DataManager : MonoBehaviour
 {
     public GameObject player;
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private UIManager uiManager;
 
     void Start()
     {
@@ -30,6 +31,7 @@ public class DataManager : MonoBehaviour
         data.movement = playerController.playerMovement;
         data.playerWeapon = playerController.playerWeapon;
         data.playerArmor = playerController.playerArmor;
+        data.isTutorialActive = uiManager.isTutorialActive;
 
         string json = JsonUtility.ToJson(data);
         File.WriteAllText(Application.dataPath + "/playerData.json", json);
@@ -57,5 +59,6 @@ public class DataManager : MonoBehaviour
         playerController.playerMovement = data.movement;
         playerController.playerWeapon = data.playerWeapon;
         playerController.playerArmor = data.playerArmor;
+        uiManager.isTutorialActive = data.isTutorialActive;
     }
 }

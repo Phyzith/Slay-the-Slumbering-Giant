@@ -94,7 +94,8 @@ public class CombatManager : MonoBehaviour
             uiManager.disableCombatUI();
             uiManager.playerWalkOffscreen();
             uiManager.characterDeath(uiManager.enemyImage);
-            uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.white, Screen.width / 2, -Screen.height / 8);
+            uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
+            uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
             replenishMovement();
             uiManager.lootEnemy();
             return;
@@ -171,7 +172,8 @@ public class CombatManager : MonoBehaviour
             giantManager.MoveGiant();
             isBossFight = false;
             hasStartedBossFight = false;
-            uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.white, Screen.width / 2, -Screen.height / 8);
+            uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
+            uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
             uiManager.disableCombatUI();
             uiManager.playerWalkOffscreen();
             uiManager.enemyWalkOffscreen();
@@ -192,24 +194,24 @@ public class CombatManager : MonoBehaviour
         {
             nextBossMove = "Earthshatter";
             cdShatter = 4;
-            uiManager.SendMessage("TELEGRAPH: Giant winds up Earthshatter! (Attack to Counter!)", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
+            uiManager.SendMessage("Giant winds up Earthshatter! (Attack to Counter!)", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
         }
         else if (cdRoar == 0)
         {
             nextBossMove = "Deafening Roar";
             cdRoar = 3;
-            uiManager.SendMessage("TELEGRAPH: Giant inhales for a Deafening Roar!", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
+            uiManager.SendMessage("Giant inhales for a Deafening Roar!", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
         }
         else if (cdBoulder == 0)
         {
             nextBossMove = "Boulder Toss";
             cdBoulder = 2;
-            uiManager.SendMessage("TELEGRAPH: Giant grabs a Boulder!", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
+            uiManager.SendMessage("Giant grabs a Boulder!", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
         }
         else
         {
             nextBossMove = "Swipe";
-            uiManager.SendMessage("TELEGRAPH: Giant prepares a Swipe.", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
+            uiManager.SendMessage("Giant prepares a Swipe.", 100, Color.yellow, Screen.width / 2, Screen.height / 4);
         }
     }
     
