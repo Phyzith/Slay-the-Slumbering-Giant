@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Tilemaps;
 using TMPro;
 using DG.Tweening;
 using System.Collections.Generic;
@@ -36,6 +37,9 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject tutorialUI;
     [SerializeField] private GameObject combatTutorialUI;
     [SerializeField] private GameObject compassUI;
+    [SerializeField] private TMP_Text convincePercentUI;
+    [SerializeField] private TMP_Text fleePercentUI;
+    [SerializeField] private TMP_Text combatPercentUI;
 
     // Cards
     private Dictionary<GearType, GameObject> equippedCards = new();
@@ -108,6 +112,8 @@ public class UIManager : MonoBehaviour
         updatePlayerHealthUI();
         updateEnemyHealthUI();
 
+        updatePercentUI();
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (isPaused)
@@ -139,6 +145,35 @@ public class UIManager : MonoBehaviour
 
         enemyHealthSlider.value = Mathf.MoveTowards(enemyHealthSlider.value, percentHealth, .15f * Time.deltaTime);
         enemyHealthText.text = $"{combatManager.enemy.name}: {combatManager.enemy.health} / {combatManager.enemy.maxHealth} Health";
+    }
+
+    void updatePercentUI()
+    {
+        //int convincePercent = Mathf.RoundToInt(((20f-combatManager.CONVINCE_THRESHOLD+1f)+((playerController.playerWeapon.weaponDie+1f)/2f)/(combatManager.CONVINCE_THRESHOLD))*100f);
+        int convincePercent = Mathf.RoundToInt(((20f - combatManager.CONVINCE_THRESHOLD + 1f + ((playerController.playerWeapon.weaponDie + 1f) / 2f)) / combatManager.CONVINCE_THRESHOLD) * 100f);
+        convincePercentUI.text = $"{convincePercent}%";
+        setPercentColor(convincePercent, convincePercentUI);
+
+        int fleePercent = Mathf.RoundToInt((((20f - combatManager.FLEE_THRESHOLD + 1f) + ((playerController.health))) / combatManager.FLEE_THRESHOLD) * 100f);
+        fleePercentUI.text = $"{fleePercent}%";
+        setPercentColor(fleePercent, fleePercentUI);
+    }
+
+    void setPercentColor(int percent, TMP_Text text)
+    {
+        if (percent <= 25)
+        {
+            text.color = Color.red;
+        } else if (percent <= 50)
+        {
+            text.color = Color.orange;
+        } else if (percent <= 75)
+        {
+            text.color = Color.yellow;
+        } else 
+        {
+            text.color = Color.green;
+        }
     }
 
 // -- CARDS --------------------
@@ -281,6 +316,7 @@ public class UIManager : MonoBehaviour
         enemyImage.rectTransform.position = enemyImageOrigPos;
         enemyImage.rectTransform.localRotation = enemyImageOrigRot;
         enemyImage.color = enemyImageOrigColor;
+        enemyImage.color = playerController.getCurrentHexColor();
     }
 
     public void enemyWalkOffscreen() {characterWalk(enemyImage,  CHAR_OFFSCREEN_X,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);}
@@ -333,7 +369,7 @@ public class UIManager : MonoBehaviour
 
         combatUIVersion++;                          
 
-        combatManager.setNewEnemy();
+        combatManager.setNewEnemy(playerController.getCurrentHex());
         loadCharacterSprites(combatManager.enemy.name);
 
         // enables all the combat ui
@@ -442,7 +478,7 @@ public class UIManager : MonoBehaviour
 
         Sequence seq = DOTween.Sequence();
         seq.Append(newMessage.transform.DOMove(endPosition, UI_MOVE_DURATION).SetEase(Ease.InOutQuad));
-        seq.AppendInterval(.5f);
+        seq.AppendInterval(3f);
         seq.Append(newMessage.DOFade(0f, 0.5f));
     }
 

@@ -42,7 +42,9 @@ public class DataManager : MonoBehaviour
         data.health = 5;
         data.playerPosition = player.transform.position;
         data.playerRotation = player.transform.rotation;
-        data.movement = 2;
+        data.playerWeapon = Gear.shortSword;
+        data.playerArmor = Gear.leatherArmor;
+        data.movement = playerController.maxPlayerMovement;
 
         string json = JsonUtility.ToJson(data);
         File.WriteAllText(Application.dataPath + "/playerData.json", json);

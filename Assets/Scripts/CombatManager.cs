@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI; 
 using UnityEngine.SceneManagement;
 
@@ -20,6 +21,10 @@ public class CombatManager : MonoBehaviour
     [SerializeField] private Button attackButton;
     [SerializeField] private Button fleeButton;
     [SerializeField] private Button convinceButton;
+
+    // thresholds
+    public int FLEE_THRESHOLD = 15;
+    public int CONVINCE_THRESHOLD = 20;
     
     // Boss variables
     public bool isBossFight = false;
@@ -35,9 +40,48 @@ public class CombatManager : MonoBehaviour
     
     public bool hasStartedBossFight = false;
 
+    //                          Name                            MaxHealth   Health  Weapon              Armor                   Spawn Chances
+    Enemy[] plainsEnemies =    {new Enemy("Teapot Man",         4,          4,      Gear.knife,         Gear.potArmor,          10),
+                                new Enemy("Barrel Boy",         2,          2,      Gear.knife,         Gear.leakyBarrel,       10),
+                                new Enemy("Pot Lady",           3,          3,      Gear.wand,          Gear.noArmor,           5),
+                                new Enemy("Rogue Knight",       5,          5,      Gear.longSword,     Gear.plateMail,         5),
+                                new Enemy("Saw Man",            2,          2,      Gear.saw,           Gear.shieldMask,        7),
+                                new Enemy("Flute Creature",     4,          4,      Gear.flute,         Gear.noArmor,           7),
+                                new Enemy("King of the Hills",  5,          5,      Gear.slipper,       Gear.threatOfTreason,   1),
+                                new Enemy("Pot Father",         10,         10,     Gear.potSmasher,    Gear.potArmor,          3)
+                                };
+    
+    Enemy[] pathEnemies =      {new Enemy("Traveler",           4,          4,      Gear.shortSword,    Gear.leatherArmor,      7),
+                                new Enemy("Jester",             2,          2,      Gear.bootSpikes,    Gear.fiveOfDiamonds,    3),
+                                new Enemy("Bandit",             3,          3,      Gear.knife,         Gear.cloak,             10),
+                                new Enemy("Heretic",            4,          4,      Gear.staff,         Gear.cloak,             10),
+                                new Enemy("Hermit",             5,          5,      Gear.scissors,      Gear.leatherArmor,      10),
+                                new Enemy("Rogue Bard",         4,          4,      Gear.drums,         Gear.cloak,             7),
+                                new Enemy("Rogue Smith",        6,          6,      Gear.shortSword,    Gear.leatherArmor,      7),
+                                new Enemy("String Creature",    5,          5,      Gear.violin,        Gear.noArmor,           5),
+                                };
+                        
+    Enemy[] forestEnemies =    {new Enemy("Pot Man",            3,          3,      Gear.shortBow,      Gear.leatherArmor,      7),
+                                new Enemy("Forest Mother",      10,         15,     Gear.cryingBaby,    Gear.polkaDotCloak,     2),
+                                new Enemy("Frog Shaman",        10,         10,     Gear.babyOnAStick,  Gear.smokeHat,          2),
+                                new Enemy("Grassling",          2,          2,      Gear.noWeapon,      Gear.noArmor,           10),
+                                new Enemy("Pot Head",           3,          3,      Gear.brush,         Gear.noArmor,           7),
+                                new Enemy("Stumpling",          4,          4,      Gear.knife,         Gear.smokeHat,          10),
+                                new Enemy("Snail Man",          3,          3,      Gear.noWeapon,      Gear.shell,             5),
+                                new Enemy("Twigling",           5,          5,      Gear.twig,          Gear.leatherArmor,      10),
+                                };
+    
+    Enemy[] seaEnemies =       {new Enemy("Fish Man",           3,          3,      Gear.shortSword,    Gear.noArmor,           10),
+                                new Enemy("Baracuda with a Bow",4,          4,      Gear.crossbow,      Gear.leatherArmor,      7),
+                                new Enemy("Beach Creature",     2,          2,      Gear.fishingRod,    Gear.noArmor,           7),
+                                new Enemy("Fish Father",        8,          8,      Gear.longSword,     Gear.plateMail,         3),
+                                new Enemy("Mariner",            6,          6,      Gear.scissors,      Gear.cloak,             7)
+                                };
+
+    Enemy slumberingGiant =     new Enemy("Slumbering Giant",   10,         10,     Gear.shortSword,    Gear.leatherArmor,      10);
+
     void Start()
     {
-        initializeEnemyList();
         attackButton.onClick.AddListener(attack);
         fleeButton.onClick.AddListener(flee);
         convinceButton.onClick.AddListener(convince);
@@ -218,7 +262,7 @@ public class CombatManager : MonoBehaviour
     // the enemy attacks the player
     void enemyAttack() 
     {
-        int damage = rollDie(enemy.weapon.weaponDie - playerController.playerArmor.armorDie);
+        int damage = rollDie(enemy.weapon.weaponDie) - rollDie(playerController.playerArmor.armorDie);
         if (isBossFight) {
             damage = 0;
             int baseDmg = rollDie(enemy.weapon.weaponDie) + (bossPhase - 1); // +1 dmg per phase
@@ -233,7 +277,7 @@ public class CombatManager : MonoBehaviour
             // enrage (turns 10+)
             if (turnCount >= 10) damage *= 2;
         }
-        playerController.health -= damage;
+        if (damage >= 0) {playerController.health -= damage;}
         uiManager.SendMessage($"-{damage}", 100, Color.red, uiManager.playerImage.transform.position.x, 0);
         uiManager.attackAnimation(false);
 
@@ -246,36 +290,61 @@ public class CombatManager : MonoBehaviour
             return;
         }
     }
-    
-    // creates a list of random enemies to fight
-    void initializeEnemyList()
+
+    public void setNewEnemy(TileBase hex)
     {
-        // parameters: name, health, maxHealth, weapon, armor
-        Enemy slumberingGiant = new Enemy("Slumbering Giant", 10, 10, Gear.shortSword, Gear.leatherArmor); // keep the slumbering giant at index 0 of the list
-        enemies.Add(slumberingGiant);
-        Enemy fishMan = new Enemy("Fish Man", 3, 3, Gear.shortSword, Gear.noArmor);
-        enemies.Add(fishMan);
-        Enemy potMan = new Enemy("Pot Man", 3, 3, Gear.shortBow, Gear.leatherArmor);
-        enemies.Add(potMan);
-        Enemy potLady = new Enemy("Pot Lady", 3, 3, Gear.wand, Gear.noArmor);
-        enemies.Add(potLady);
-        Enemy traveler = new Enemy("Traveler", 4, 4, Gear.shortSword, Gear.leatherArmor);
-        enemies.Add(traveler);
-        Enemy rogueKnight = new Enemy("Rogue Knight", 5, 5, Gear.longSword, Gear.plateMail);
-        enemies.Add(rogueKnight);
-        Enemy barrelBoy = new Enemy("Barrel Boy", 2, 2, Gear.knife, Gear.leakyBarrel);
-        enemies.Add(barrelBoy);
-        Enemy jester = new Enemy("Jester", 2, 2, Gear.bootSpikes, Gear.fiveOfDiamonds);
-        enemies.Add(jester);
-        Enemy sawMan = new Enemy("Saw Man", 2, 2, Gear.saw, Gear.shieldMask);
-        enemies.Add(sawMan);
+        Debug.Log(hex.name);
+        switch (hex.name)
+        {
+            case "PlainsHex":
+                Debug.Log("Wow look, an enemy on a plains hex!!!");
+                enemy = chooseEnemy(plainsEnemies);
+                break;
+            case "PathHex":
+            case "CityHex":
+                enemy = chooseEnemy(pathEnemies);
+                break;
+            case "ForestHex":
+                enemy = chooseEnemy(forestEnemies);
+                break;
+            case "SeaHex":
+                enemy = chooseEnemy(seaEnemies);
+                break;
+            default:
+                Debug.Log("Either there is a new type of hex or a mispelling in the switch statement");
+                break;
+        }
+
+        if (hex is Tile tile)
+        {
+            uiManager.enemyImage.color = tile.color;
+        }
+
+        isBossFight = false;
+        uiManager.resetEnemyImage();
     }
 
-    public void setNewEnemy()
+    public Enemy chooseEnemy(Enemy[] enemies)
     {
-        isBossFight = false;
-        enemy = new Enemy(enemies[Random.Range(1, enemies.Count)]);
-        uiManager.resetEnemyImage();
+        int totalWeight = 0;
+
+        foreach (Enemy enemy in enemies)
+        {
+            totalWeight += enemy.spawnChances;
+        }
+
+        float randomValue = Random.Range(0, totalWeight);
+
+        foreach (Enemy enemy in enemies)
+        {
+            if (randomValue <= enemy.spawnChances)
+            {
+                return new Enemy(enemy);
+            }
+            randomValue -= enemy.spawnChances;
+        }
+
+        return new Enemy(enemies[0]);
     }
 
     public void GiantCombat()
@@ -309,14 +378,16 @@ public class Enemy
     public int health;
     public Weapon weapon;
     public Armor armor;
+    public int spawnChances;
 
-    public Enemy(string name, int health, int maxHealth, Weapon weapon, Armor armor) 
+    public Enemy(string name, int health, int maxHealth, Weapon weapon, Armor armor, int spawnChances) 
     {
         this.name = name;
         this.health = health;
         this.maxHealth = maxHealth;
         this.weapon = weapon;
         this.armor = armor;
+        this.spawnChances = spawnChances;
     }
 
     public Enemy(Enemy otherEnemy) 
@@ -326,6 +397,7 @@ public class Enemy
         this.maxHealth = otherEnemy.maxHealth;
         this.weapon = otherEnemy.weapon;
         this.armor = otherEnemy.armor;
+        this.spawnChances = otherEnemy.spawnChances;
     }
 }
 

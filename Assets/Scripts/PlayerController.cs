@@ -100,6 +100,16 @@ public class PlayerController : MonoBehaviour
         MovePlayer(targetPosition);
     }
 
+    public TileBase getCurrentHex()
+    {
+        return targetTilemap.GetTile(currentCellPos);
+    }
+
+    public Color getCurrentHexColor()
+    {
+        return targetTilemap.GetColor(currentCellPos);
+    }
+
     Vector3Int getSelectedHexCellPos() 
     {
         Vector3 mouseScreenPos = Input.mousePosition;
