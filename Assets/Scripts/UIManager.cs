@@ -37,9 +37,12 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject tutorialUI;
     [SerializeField] private GameObject combatTutorialUI;
     [SerializeField] private GameObject compassUI;
+    [SerializeField] private GameObject compassArrowUI;
     [SerializeField] private TMP_Text convincePercentUI;
     [SerializeField] private TMP_Text fleePercentUI;
     [SerializeField] private TMP_Text combatPercentUI;
+    [SerializeField] private CanvasGroup deathUI;
+    [SerializeField] private TMP_Text deathText;
 
     // Cards
     private Dictionary<GearType, GameObject> equippedCards = new();
@@ -54,6 +57,7 @@ public class UIManager : MonoBehaviour
     public float ATTACK_ANIM_DURATION = .25f;
     public float ATTACK_ANIM_SIZE_MULT = 2f;
     public float CHAR_OFFSCREEN_X = 1200f; 
+    public float SLIDER_SPEED = 1;
 
     // Original Position Saves
     private Vector3 toolbarPanelOrigPos;
@@ -73,6 +77,8 @@ public class UIManager : MonoBehaviour
     int numLootCards = 0;
     public static bool isPaused = false;
     public bool isTutorialActive = true;
+    public bool canCombat = true;
+    private bool isDeathUIActive = false;
 
 // -- START --------------------
 
@@ -127,7 +133,7 @@ public class UIManager : MonoBehaviour
     {
         float percentMovement = (float)playerController.playerMovement/(float)playerController.maxPlayerMovement;
 
-        movementSlider.value = Mathf.MoveTowards(movementSlider.value, percentMovement, .15f * Time.deltaTime);
+        movementSlider.value = Mathf.MoveTowards(movementSlider.value, percentMovement, SLIDER_SPEED * Time.deltaTime);
         movementText.text = $"{playerController.playerMovement} / {playerController.maxPlayerMovement} Movement";
     }
 
@@ -135,7 +141,7 @@ public class UIManager : MonoBehaviour
     {
         float percentHealth = (float)playerController.health/(float)playerController.maxHealth;
 
-        playerHealthSlider.value = Mathf.MoveTowards(playerHealthSlider.value, percentHealth, .15f * Time.deltaTime);
+        playerHealthSlider.value = Mathf.MoveTowards(playerHealthSlider.value, percentHealth, SLIDER_SPEED * Time.deltaTime);
         playerHealthText.text = $"{playerController.health} / {playerController.maxHealth} Health";
     }
 
@@ -143,7 +149,7 @@ public class UIManager : MonoBehaviour
     {
         float percentHealth = (float)combatManager.enemy.health/(float)combatManager.enemy.maxHealth;
 
-        enemyHealthSlider.value = Mathf.MoveTowards(enemyHealthSlider.value, percentHealth, .15f * Time.deltaTime);
+        enemyHealthSlider.value = Mathf.MoveTowards(enemyHealthSlider.value, percentHealth, SLIDER_SPEED * Time.deltaTime);
         enemyHealthText.text = $"{combatManager.enemy.name}: {combatManager.enemy.health} / {combatManager.enemy.maxHealth} Health";
     }
 
@@ -278,6 +284,10 @@ public class UIManager : MonoBehaviour
         seq.Join(character.transform.DOScale(origScale * ATTACK_ANIM_SIZE_MULT, ATTACK_ANIM_DURATION/2));
         seq.Append(character.transform.DOMove(origPosition, ATTACK_ANIM_DURATION/2).SetEase(Ease.InOutQuad));
         seq.Join(character.transform.DOScale(origScale, ATTACK_ANIM_DURATION/2));
+
+        seq.OnComplete(() => {
+            canCombat = true;
+        });
     }
 
     private void characterWalk(Image character, float targetX, float groundY, int numHops, float hopHeight, float duration)
@@ -308,7 +318,8 @@ public class UIManager : MonoBehaviour
 
         seq.SetTarget(rect);                  // lets rect.DOKill() find it
         seq.SetLink(character.gameObject);
-        seq.OnComplete(() => rect.anchoredPosition = new Vector2(targetX, groundY)); // snap exactly to ground
+        seq.OnComplete(() => {rect.anchoredPosition = new Vector2(targetX, groundY); // snaps to the ground
+                              canCombat = true;});
     }
 
     public void resetEnemyImage()
@@ -365,9 +376,10 @@ public class UIManager : MonoBehaviour
             isTutorialActive = false;
         }
 
+        canCombat = false;
         playerController.canExplore = false;
 
-        combatUIVersion++;                          
+        combatUIVersion++;
 
         combatManager.setNewEnemy(playerController.getCurrentHex());
         loadCharacterSprites(combatManager.enemy.name);
@@ -540,8 +552,33 @@ public class UIManager : MonoBehaviour
 
     private void rotateCompass(float rotation)
     {
+        compassArrowUI.SetActive(true);
         compassUI.transform.DOLocalRotate(new Vector3(0, 0, rotation), 0.5f); 
     }
+
+// -- Death UI --------------------
+
+    public void enableDeathUI(Enemy enemy)
+    {
+        if (!isDeathUIActive)
+        {
+            isDeathUIActive = true;
+            deathUI.gameObject.SetActive(true);
+            deathUI.DOKill();
+            deathUI.alpha = 0;
+
+            if (enemy.name == " ") {deathText.text = $"You Have Fallen to {enemy.name}!";}
+            else {deathText.text = "You have Fallen!";}
+
+            deathUI.DOFade(1f, 2f).OnComplete(() =>
+            {
+                deathUI.interactable = true;
+                deathUI.blocksRaycasts = true;
+                deathUI.alpha = 1;
+            });
+        }
+    }
+
 }
 
 

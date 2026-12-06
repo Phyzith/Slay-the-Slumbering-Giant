@@ -78,11 +78,13 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        // all functions that trigger upon a mouseclick
         if (health <= 0) {
             if (dataManager != null) dataManager.ResetData();
-            SceneManager.LoadScene(0);
+            uiManager.enableDeathUI(combatManager.enemy);
+            Debug.Log("You Dead Sonion");
         }
+
+        // all functions that trigger upon a mouseclick
         if (Input.GetMouseButtonDown(0) && canExplore) {
             Vector3Int selectedHexPos = getSelectedHexCellPos();
             Vector3 selectedHexWorldCenter = targetTilemap.GetCellCenterWorld(selectedHexPos);

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9f1704ef3fea53747b70a7282412e3aa
+guid: 04d472e1845700c4394d497f4c63b51f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6771821146854857809
-    second: SkeletonLaying_0
+      213: 8247806892129808212
+    second: RibbonShadow_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SkeletonLaying_0
+      name: RibbonShadow_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 556
-        height: 111
+        width: 166
+        height: 109
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 15c13c454775afd50800000000000000
-      internalID: 6771821146854857809
+      spriteID: 45f6a6d6ba8167270800000000000000
+      internalID: 8247806892129808212
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SkeletonLaying_0: 6771821146854857809
+      RibbonShadow_0: 8247806892129808212
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

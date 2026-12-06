@@ -6,6 +6,7 @@ using System.IO;
 public class DataManager : MonoBehaviour
 {
     public GameObject player;
+    public bool isRunActive = true;
     [SerializeField] private PlayerController playerController;
     [SerializeField] private UIManager uiManager;
 
@@ -32,6 +33,7 @@ public class DataManager : MonoBehaviour
         data.playerWeapon = playerController.playerWeapon;
         data.playerArmor = playerController.playerArmor;
         data.isTutorialActive = uiManager.isTutorialActive;
+        data.isRunActive = isRunActive;
 
         string json = JsonUtility.ToJson(data);
         File.WriteAllText(Application.dataPath + "/playerData.json", json);
@@ -45,6 +47,8 @@ public class DataManager : MonoBehaviour
         data.playerWeapon = Gear.shortSword;
         data.playerArmor = Gear.leatherArmor;
         data.movement = playerController.maxPlayerMovement;
+        data.isTutorialActive = true;
+        data.isRunActive = true;
 
         string json = JsonUtility.ToJson(data);
         File.WriteAllText(Application.dataPath + "/playerData.json", json);
@@ -62,5 +66,6 @@ public class DataManager : MonoBehaviour
         playerController.playerWeapon = data.playerWeapon;
         playerController.playerArmor = data.playerArmor;
         uiManager.isTutorialActive = data.isTutorialActive;
+        isRunActive = data.isRunActive;
     }
 }

@@ -39,6 +39,9 @@ public class CombatManager : MonoBehaviour
     private int cdShatter = 0;
     
     public bool hasStartedBossFight = false;
+    public bool enemyLooted = false;
+
+    public Image giantImage;
 
     //                          Name                            MaxHealth   Health  Weapon              Armor                   Spawn Chances
     Enemy[] plainsEnemies =    {new Enemy("Teapot Man",         4,          4,      Gear.knife,         Gear.potArmor,          10),
@@ -113,123 +116,139 @@ public class CombatManager : MonoBehaviour
     // attacks the enemy when you click the attack button
     async void attack() 
     {
-        // player attack
-        int roll = rollDie(playerController.playerWeapon.weaponDie);
-        if (playerWeakened) { roll = Mathf.Max(1, roll - 2); playerWeakened = false; }
-        int damage = Mathf.Max(0, roll - rollDie(enemy.armor.armorDie));
-        
-        bool staggered = false;
-        if (isBossFight && nextBossMove == "Earthshatter")
+        if (uiManager.canCombat) 
         {
-            damage *= 2;
-            staggered = true;
-            uiManager.SendMessage("COUNTERED! 2x Damage & Staggered!", 100, Color.cyan, Screen.width / 2, Screen.height / 4);
-        }
-        
-        enemy.health -= damage;
-        uiManager.SendMessage($"-{damage}", 100, Color.red, uiManager.enemyImage.transform.position.x, 0);
-        uiManager.attackAnimation(true);
-        await Awaitable.WaitForSecondsAsync(1.0f, destroyCancellationToken);
-        
+            uiManager.canCombat = false;
 
-        if (enemy.health <= 0) { // checks to see if the enemy is dead
-            isBossFight = false;
-            hasStartedBossFight = false;
-            uiManager.disableCombatUI();
-            uiManager.playerWalkOffscreen();
-            uiManager.characterDeath(uiManager.enemyImage);
-            uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
-            uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
-            replenishMovement();
-            uiManager.lootEnemy();
-            return;
-        }
-        
-        // 3 phases
-        if (isBossFight)
-        {
-            if (bossPhase == 1 && enemy.health <= enemy.maxHealth * 0.66f)
+            // player attack
+            int roll = rollDie(playerController.playerWeapon.weaponDie);
+            if (playerWeakened) { roll = Mathf.Max(1, roll - 2); playerWeakened = false; }
+            int damage = Mathf.Max(0, roll - rollDie(enemy.armor.armorDie));
+            
+            bool staggered = false;
+            if (isBossFight && nextBossMove == "Earthshatter")
             {
-                bossPhase = 2;
-                uiManager.SendMessage("PHASE 2: The Giant Awakens!", 100, Color.magenta, Screen.width / 2, Screen.height / 3);
+                damage *= 2;
+                staggered = true;
+                uiManager.SendMessage("COUNTERED! 2x Damage & Staggered!", 100, Color.cyan, Screen.width / 2, Screen.height / 4);
             }
-            else if (bossPhase == 2 && enemy.health <= enemy.maxHealth * 0.33f)
+            
+            enemy.health -= damage;
+            uiManager.SendMessage($"-{damage}", 100, Color.red, uiManager.enemyImage.transform.position.x, 0);
+            uiManager.attackAnimation(true);
+            await Awaitable.WaitForSecondsAsync(1.0f, destroyCancellationToken);
+            uiManager.canCombat = true;
+            
+
+            if (enemy.health <= 0) { // checks to see if the enemy is dead
+                isBossFight = false;
+                hasStartedBossFight = false;
+                uiManager.disableCombatUI();
+                uiManager.playerWalkOffscreen();
+                uiManager.characterDeath(uiManager.enemyImage);
+                giantManager.MoveGiant();
+                uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
+                uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
+                replenishMovement();
+                if (enemyLooted == false)
+                {
+                    uiManager.lootEnemy();
+                    enemyLooted = true;
+                }
+                return;
+            }
+            
+            // 3 phases
+            if (isBossFight)
             {
-                bossPhase = 3;
-                uiManager.SendMessage("PHASE 3: The Giant is Frenzied!", 100, Color.magenta, Screen.width / 2, Screen.height / 3);
+                if (bossPhase == 1 && enemy.health <= enemy.maxHealth * 0.66f)
+                {
+                    bossPhase = 2;
+                    uiManager.SendMessage("PHASE 2: The Giant Awakens!", 100, Color.magenta, Screen.width / 2, Screen.height / 3);
+                }
+                else if (bossPhase == 2 && enemy.health <= enemy.maxHealth * 0.33f)
+                {
+                    bossPhase = 3;
+                    uiManager.SendMessage("PHASE 3: The Giant is Frenzied!", 100, Color.magenta, Screen.width / 2, Screen.height / 3);
+                }
             }
+
+            // enemy attack
+            if (!staggered) enemyAttack();
+
+            // cooldowns and timers
+            if (isBossFight && playerController.health > 0)
+            {
+                turnCount++;
+                if (cdBoulder > 0) cdBoulder--;
+                if (cdRoar > 0) cdRoar--;
+                if (cdShatter > 0) cdShatter--;
+
+                if (turnCount == 10)
+                    uiManager.SendMessage("ENRAGED! Giant deals 2x damage!", 100, Color.red, Screen.width / 2, Screen.height / 3);
+
+                PickNextBossMove();
+            }
+            // else if (!isBossFight)
+            // {
+            //     giantManager.MoveGiant();
+            // }
+
+            //Debug.Log("Lets get this punk!");
         }
-
-        // enemy attack
-        if (!staggered) enemyAttack();
-
-        // cooldowns and timers
-        if (isBossFight && playerController.health > 0)
-        {
-            turnCount++;
-            if (cdBoulder > 0) cdBoulder--;
-            if (cdRoar > 0) cdRoar--;
-            if (cdShatter > 0) cdShatter--;
-
-            if (turnCount == 10)
-                uiManager.SendMessage("ENRAGED! Giant deals 2x damage!", 100, Color.red, Screen.width / 2, Screen.height / 3);
-
-            PickNextBossMove();
-        }
-        else if (!isBossFight)
-        {
-            giantManager.MoveGiant();
-        }
-
-        //Debug.Log("Lets get this punk!");
     }
 
     // attempts to run from the enemy when you click the flee button
     void flee() 
     {
-        int fleeDie = rollDie(20) + rollDie((playerController.maxHealth/playerController.health) * 10);
-        if (fleeDie >= 15) 
+        if (uiManager.canCombat)
         {
-            uiManager.SendMessage($"You Escaped the {enemy.name}!", 100, Color.green, Screen.width / 2, -Screen.height / 8);
-            giantManager.MoveGiant();
-            isBossFight = false;
-            hasStartedBossFight = false;
-            uiManager.disableCombatUI();
-            uiManager.playerWalkOffscreen();
-            uiManager.enemyWalkOffscreen();
-            replenishMovement();
-        } else 
-        {
-            uiManager.SendMessage("You Aren't Able to Get Away!", 100, Color.red, Screen.width / 2, Screen.height / 8);
-            enemyAttack();
+            int fleeDie = rollDie(20) + rollDie((playerController.maxHealth/playerController.health) * 10);
+            if (fleeDie >= 15) 
+            {
+                uiManager.SendMessage($"You Escaped the {enemy.name}!", 100, Color.green, Screen.width / 2, -Screen.height / 8);
+                giantManager.MoveGiant();
+                isBossFight = false;
+                hasStartedBossFight = false;
+                uiManager.disableCombatUI();
+                uiManager.playerWalkOffscreen();
+                uiManager.enemyWalkOffscreen();
+                replenishMovement();
+            } else 
+            {
+                uiManager.SendMessage("You Aren't Able to Get Away!", 100, Color.red, Screen.width / 2, Screen.height / 8);
+                enemyAttack();
+            }
+            //Debug.Log("RUN AWWAAAAY RUN AWAAAAY!!!");
         }
-        //Debug.Log("RUN AWWAAAAY RUN AWAAAAY!!!");
     }
 
     // attempts to convince the enemy when you click the convince button
     void convince()
     {
-        int fleeDie = rollDie(20) + rollDie(playerController.playerWeapon.weaponDie);
-        if (fleeDie >= 20) 
-        {
-            //uiManager.SendMessage("You Befriended Them!", 100, Color.green, Screen.width / 2, Screen.height / 4);
-            giantManager.MoveGiant();
-            isBossFight = false;
-            hasStartedBossFight = false;
-            uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
-            uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
-            uiManager.disableCombatUI();
-            uiManager.playerWalkOffscreen();
-            uiManager.enemyWalkOffscreen();
-            replenishMovement();
-        } else 
-        {
-            uiManager.SendMessage("They Aren't Friendly!", 100, Color.red, Screen.width / 2, Screen.height / 8);
-            enemyAttack();
-        }
+        if (uiManager.canCombat)
+            {
+                int fleeDie = rollDie(20) + rollDie(playerController.playerWeapon.weaponDie);
+            if (fleeDie >= 20) 
+            {
+                //uiManager.SendMessage("You Befriended Them!", 100, Color.green, Screen.width / 2, Screen.height / 4);
+                giantManager.MoveGiant();
+                isBossFight = false;
+                hasStartedBossFight = false;
+                uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
+                uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
+                uiManager.disableCombatUI();
+                uiManager.playerWalkOffscreen();
+                uiManager.enemyWalkOffscreen();
+                replenishMovement();
+            } else 
+            {
+                uiManager.SendMessage("They Aren't Friendly!", 100, Color.red, Screen.width / 2, Screen.height / 8);
+                enemyAttack();
+            }
 
-        giantManager.MoveGiant();
-        //Debug.Log("I dont want to fight!");
+            //Debug.Log("I dont want to fight!");
+        }
     }
 
     void PickNextBossMove()
@@ -262,6 +281,8 @@ public class CombatManager : MonoBehaviour
     // the enemy attacks the player
     void enemyAttack() 
     {
+        uiManager.canCombat = false;
+
         int damage = rollDie(enemy.weapon.weaponDie) - rollDie(playerController.playerArmor.armorDie);
         if (isBossFight) {
             damage = 0;
@@ -277,16 +298,20 @@ public class CombatManager : MonoBehaviour
             // enrage (turns 10+)
             if (turnCount >= 10) damage *= 2;
         }
-        if (damage >= 0) {playerController.health -= damage;}
+        if (damage >= 0) {playerController.health -= damage;} else {damage = 0;}
         uiManager.SendMessage($"-{damage}", 100, Color.red, uiManager.playerImage.transform.position.x, 0);
+
+        Debug.Log($"CanCombat: {uiManager.canCombat}");
         uiManager.attackAnimation(false);
 
         if (playerController.health <= 0) { // checks to see if the player is dead
             uiManager.characterDeath(uiManager.playerImage);
             uiManager.enemyWalkOffscreen();
             uiManager.disableCombatUI();
+            //uiManager.enableDeathUI(enemy);
             if (dataManager != null) dataManager.ResetData();
-            SceneManager.LoadScene(0);
+            dataManager.isRunActive = false;
+            //SceneManager.LoadScene(0);
             return;
         }
     }
@@ -294,6 +319,7 @@ public class CombatManager : MonoBehaviour
     public void setNewEnemy(TileBase hex)
     {
         Debug.Log(hex.name);
+        enemyLooted = false;
         switch (hex.name)
         {
             case "PlainsHex":
@@ -353,7 +379,9 @@ public class CombatManager : MonoBehaviour
         hasStartedBossFight = true;
 
         uiManager.enableCombatUI();
-        enemy = new Enemy(enemies[0]);
+        uiManager.resetEnemyImage();
+        enemy = new Enemy(slumberingGiant);
+        uiManager.loadCharacterSprites("Slumbering Giant");
         enemy.maxHealth = 24;
         enemy.health = 24;
         isBossFight = true;

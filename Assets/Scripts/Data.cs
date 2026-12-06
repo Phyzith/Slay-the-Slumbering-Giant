@@ -9,4 +9,5 @@ public class Data
     public Weapon playerWeapon;
     public Armor playerArmor;
     public bool isTutorialActive;
+    public bool isRunActive;
 }
