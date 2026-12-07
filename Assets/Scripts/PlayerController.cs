@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GiantManager giantManager;
     [SerializeField] private CombatManager combatManager;
     [SerializeField] private DataManager dataManager;
+    [SerializeField] private AudioManager audioManager;
 
     [Header("Player Settings")]
     public int maxHealth = 5;
@@ -26,6 +27,7 @@ public class PlayerController : MonoBehaviour
     public int plainsMovementCost = 1;
     public int forestMovementCost = 2;
     public int seaMovementCost = 2;
+    public string currentHexType = "PathHex";
 
     [Header("Highlighted Sprites")]
     public TileBase plainsHex_H;
@@ -46,6 +48,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Button stayButton;
 
     private Dictionary<Vector3Int, TileBase> originalTiles = new Dictionary<Vector3Int, TileBase>();
+    private string[] walkSounds = {"Walk1", "Walk2", "Walk3", "Walk4"};
 
     static readonly Vector3Int[] EvenColDirs =
     {
@@ -81,7 +84,6 @@ public class PlayerController : MonoBehaviour
         if (health <= 0) {
             if (dataManager != null) dataManager.ResetData();
             uiManager.enableDeathUI(combatManager.enemy);
-            Debug.Log("You Dead Sonion");
         }
 
         // all functions that trigger upon a mouseclick
@@ -121,12 +123,11 @@ public class PlayerController : MonoBehaviour
         Vector3Int cellPos = targetTilemap.WorldToCell(mouseWorldPos);
 
         TileBase clickedTile = targetTilemap.GetTile(cellPos);
-        Debug.Log($"Tile type: {clickedTile.GetType()}");
 
         if (clickedTile != null)
         {
             Vector3 cellWorldCenter = targetTilemap.GetCellCenterWorld(cellPos);
-            Debug.Log($"Selected Tile: {clickedTile.name} | Grid Coords: {cellPos} | World Center: {cellWorldCenter}");
+            //Debug.Log($"Selected Tile: {clickedTile.name} | Grid Coords: {cellPos} | World Center: {cellWorldCenter}");
             return cellPos;
         }
         else
@@ -139,6 +140,8 @@ public class PlayerController : MonoBehaviour
 
     bool isHexAdjacent(Vector3Int cellPos) 
     {
+        bool isAdjacentHex = false;
+
         if (cellPos == currentCellPos) return false;
 
         Vector3 from = targetTilemap.GetCellCenterWorld(currentCellPos);
@@ -147,7 +150,13 @@ public class PlayerController : MonoBehaviour
         // (0,1) is always a direct neighbor on a flat-top grid, so use it as the reference distance
         float neighborDist = Vector3.Distance(from, targetTilemap.GetCellCenterWorld(currentCellPos + Vector3Int.up));
 
-        return Vector3.Distance(from, to) < neighborDist * 1.1f;
+        if (Vector3.Distance(from, to) < neighborDist * 1.1f)
+        {
+            isAdjacentHex = true;
+            audioManager.PlayAudio(walkSounds);
+        }
+
+        return isAdjacentHex;
     } 
 
     void MovePlayer(Vector3 hexPos) 
@@ -160,7 +169,7 @@ public class PlayerController : MonoBehaviour
 
         if (hasArrived && currentCellPos == giantManager.giantCell && !combatManager.hasStartedBossFight)
         {
-            Debug.Log("THE GIANT IS HERE NO WAY!!!");
+            //Debug.Log("THE GIANT IS HERE NO WAY!!!");
             combatManager.GiantCombat();
         }
     }

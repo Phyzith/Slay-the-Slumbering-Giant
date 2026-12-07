@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI; 
 using UnityEngine.SceneManagement;
+using DG.Tweening;
 
 public class CombatManager : MonoBehaviour
 {
@@ -11,6 +12,8 @@ public class CombatManager : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private GiantManager giantManager;
     [SerializeField] private DataManager dataManager;
+    [SerializeField] private AudioManager audioManager;
+
     private List<Enemy> enemies = new List<Enemy>();
     public Enemy enemy;
 
@@ -121,6 +124,8 @@ public class CombatManager : MonoBehaviour
             uiManager.canCombat = false;
 
             // player attack
+            audioManager.PlayAudio(playerController.playerWeapon.weaponSound);
+            Debug.Log($"Playing: {playerController.playerWeapon.weaponSound}");
             int roll = rollDie(playerController.playerWeapon.weaponDie);
             if (playerWeakened) { roll = Mathf.Max(1, roll - 2); playerWeakened = false; }
             int damage = Mathf.Max(0, roll - rollDie(enemy.armor.armorDie));
@@ -189,12 +194,6 @@ public class CombatManager : MonoBehaviour
 
                 PickNextBossMove();
             }
-            // else if (!isBossFight)
-            // {
-            //     giantManager.MoveGiant();
-            // }
-
-            //Debug.Log("Lets get this punk!");
         }
     }
 
@@ -219,7 +218,6 @@ public class CombatManager : MonoBehaviour
                 uiManager.SendMessage("You Aren't Able to Get Away!", 100, Color.red, Screen.width / 2, Screen.height / 8);
                 enemyAttack();
             }
-            //Debug.Log("RUN AWWAAAAY RUN AWAAAAY!!!");
         }
     }
 
@@ -246,8 +244,6 @@ public class CombatManager : MonoBehaviour
                 uiManager.SendMessage("They Aren't Friendly!", 100, Color.red, Screen.width / 2, Screen.height / 8);
                 enemyAttack();
             }
-
-            //Debug.Log("I dont want to fight!");
         }
     }
 
@@ -282,6 +278,7 @@ public class CombatManager : MonoBehaviour
     void enemyAttack() 
     {
         uiManager.canCombat = false;
+        audioManager.PlayAudio(enemy.weapon.weaponSound);
 
         int damage = rollDie(enemy.weapon.weaponDie) - rollDie(playerController.playerArmor.armorDie);
         if (isBossFight) {
@@ -301,7 +298,6 @@ public class CombatManager : MonoBehaviour
         if (damage >= 0) {playerController.health -= damage;} else {damage = 0;}
         uiManager.SendMessage($"-{damage}", 100, Color.red, uiManager.playerImage.transform.position.x, 0);
 
-        Debug.Log($"CanCombat: {uiManager.canCombat}");
         uiManager.attackAnimation(false);
 
         if (playerController.health <= 0) { // checks to see if the player is dead
@@ -318,12 +314,10 @@ public class CombatManager : MonoBehaviour
 
     public void setNewEnemy(TileBase hex)
     {
-        Debug.Log(hex.name);
         enemyLooted = false;
         switch (hex.name)
         {
             case "PlainsHex":
-                Debug.Log("Wow look, an enemy on a plains hex!!!");
                 enemy = chooseEnemy(plainsEnemies);
                 break;
             case "PathHex":
@@ -378,10 +372,11 @@ public class CombatManager : MonoBehaviour
         if (hasStartedBossFight) return;
         hasStartedBossFight = true;
 
-        uiManager.enableCombatUI();
         uiManager.resetEnemyImage();
+        uiManager.enableCombatUI();
         enemy = new Enemy(slumberingGiant);
         uiManager.loadCharacterSprites("Slumbering Giant");
+        uiManager.enemyImage.DOFade(1f, 0f); 
         enemy.maxHealth = 24;
         enemy.health = 24;
         isBossFight = true;
@@ -406,6 +401,7 @@ public class Enemy
     public int health;
     public Weapon weapon;
     public Armor armor;
+    public AudioClip weaponSound;
     public int spawnChances;
 
     public Enemy(string name, int health, int maxHealth, Weapon weapon, Armor armor, int spawnChances) 

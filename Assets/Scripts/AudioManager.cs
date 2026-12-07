@@ -1,0 +1,85 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using DG.Tweening;
+
+public class AudioManager : MonoBehaviour
+{
+    [Header("Audio Source")]
+    public AudioSource audioSource;
+    public AudioSource musicSource;
+
+    [Header("Sound Effects")]
+    public static AudioClip clickOn;
+    public static AudioClip clickOff;
+    public static AudioClip ribbonOn;
+    public static AudioClip ribbonOff;
+    public static AudioClip turnPage;
+
+    void Start()
+    {
+        clickOn = Resources.Load<AudioClip>("Audio/ClickOn");
+        turnPage = Resources.Load<AudioClip>("Audio/TurnPage");
+        clickOff = Resources.Load<AudioClip>("Audio/ClickOff");
+        ribbonOn = Resources.Load<AudioClip>("Audio/Cloth1");
+        ribbonOff = Resources.Load<AudioClip>("Audio/Cloth2");
+    }
+
+    void Update()
+    {
+        
+    }
+
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // Finds the AudioSource in the newly loaded scene
+        audioSource = FindFirstObjectByType<AudioSource>();
+    }
+
+    public void PlayAudio(string audioName, float volume)
+    {
+        audioSource.volume = volume;
+        audioSource.PlayOneShot(Resources.Load<AudioClip>($"Audio/{audioName}"));
+    }
+
+    public void PlayAudio(string audioName)
+    {
+        PlayAudio(audioName, 1);
+    }
+
+    public void PlayAudio(string[] audioList)
+    {
+        int randAudio = Random.Range(0, audioList.Length - 1);
+
+        PlayAudio(audioList[randAudio], 1);
+    }
+
+    public void PlayButtonClick()
+    {
+        audioSource.PlayOneShot(Resources.Load<AudioClip>("Audio/ClickOn"));
+    }
+
+    public void PlayTurnPage()
+    {
+        audioSource.PlayOneShot(Resources.Load<AudioClip>("Audio/TurnPage"));
+    }
+
+    public void SetBackgroundMusic(string songName)
+    {
+        float FADE_TIME = 0.5f;
+
+        musicSource.DOFade(0f, FADE_TIME).OnComplete(() => {
+            musicSource.clip = Resources.Load<AudioClip>($"Audio/{songName}");
+            musicSource.DOFade(1f, FADE_TIME);
+        });
+    }
+}

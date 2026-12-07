@@ -14,6 +14,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private CombatManager combatManager;
     [SerializeField] private GiantManager giantManager;
+    [SerializeField] private AudioManager audioManager;
 
     // UI
     [SerializeField] private GameObject backgroundPanel;
@@ -248,7 +249,7 @@ public class UIManager : MonoBehaviour
         {
             case GearType.Weapon:
                 var w = (Weapon)item;
-                playerController.playerWeapon = new Weapon(w.name, w.weaponDie);
+                playerController.playerWeapon = new Weapon(w.name, w.weaponDie, w.weaponSound);
                 break;
             case GearType.Armor:
                 var a = (Armor)item;
@@ -290,7 +291,7 @@ public class UIManager : MonoBehaviour
         });
     }
 
-    private void characterWalk(Image character, float targetX, float groundY, int numHops, float hopHeight, float duration)
+    private void characterWalk(Image character, float targetX, float groundY, int numHops, float hopHeight, float duration, bool isWalkingIn)
     {
         if (numHops <= 0) return;
 
@@ -302,24 +303,54 @@ public class UIManager : MonoBehaviour
 
         Sequence seq = DOTween.Sequence();
 
+        float volume = 0f;
+
+        if (isWalkingIn) {
+            volume = -.5f;
+        } else {
+            volume = .5f;
+        }
+
         for (int i = 1; i <= numHops; i++)
         {
+            int hopIndex = i; // Capture the current index for the callback
+
             float hopStartX = Mathf.Lerp(startX, targetX, (i - 1) / (float)numHops);
             float hopEndX   = Mathf.Lerp(startX, targetX, i / (float)numHops);
 
-            seq.Append(DOTween.To(
+            Tween hopTween = DOTween.To(
                 () => 0f,
                 t => rect.anchoredPosition = new Vector2(
                     Mathf.Lerp(hopStartX, hopEndX, t),
                     groundY + Mathf.Sin(t * Mathf.PI) * hopHeight),
                 1f,
-                hopDuration).SetEase(Ease.Linear));
+                hopDuration)
+                .SetEase(Ease.Linear);
+
+            // Only attach the bounce sound to hops before the last one
+            if (hopIndex < numHops)
+            {
+                hopTween.OnComplete(() => 
+                {
+                    audioManager.PlayAudio("Bounce", volume);
+                    if (isWalkingIn) {
+                        volume += 0.2f;
+                    } else {
+                        volume -= 0.2f;
+                    }
+                });
+            }
+
+            seq.Append(hopTween);
         }
 
         seq.SetTarget(rect);                  // lets rect.DOKill() find it
         seq.SetLink(character.gameObject);
-        seq.OnComplete(() => {rect.anchoredPosition = new Vector2(targetX, groundY); // snaps to the ground
-                              canCombat = true;});
+        seq.OnComplete(() => 
+        {
+            rect.anchoredPosition = new Vector2(targetX, groundY); // snaps to the ground
+            canCombat = true;
+        });
     }
 
     public void resetEnemyImage()
@@ -330,8 +361,8 @@ public class UIManager : MonoBehaviour
         enemyImage.color = playerController.getCurrentHexColor();
     }
 
-    public void enemyWalkOffscreen() {characterWalk(enemyImage,  CHAR_OFFSCREEN_X,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);}
-    public void playerWalkOffscreen() {characterWalk(playerImage, -CHAR_OFFSCREEN_X, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);}
+    public void enemyWalkOffscreen() {characterWalk(enemyImage,  CHAR_OFFSCREEN_X,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, false);}
+    public void playerWalkOffscreen() {characterWalk(playerImage, -CHAR_OFFSCREEN_X, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, false);}
 
 // -- COMBAT UI --------------------
 
@@ -422,8 +453,8 @@ public class UIManager : MonoBehaviour
     {
         toolbarPanel.transform.DOMove(toolbarPanelOrigPos, UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
         enemyHealthSlider.transform.DOMove(enemyHealthSliderOrigPos, UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
-        characterWalk(enemyImage,  enemyImageOrigPos.x,  enemyImageOrigPos.y,  7, 30f, CHAR_WALK_DURATION);
-        characterWalk(playerImage, playerImageOrigPos.x, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);
+        characterWalk(enemyImage,  enemyImageOrigPos.x,  enemyImageOrigPos.y,  7, 30f, CHAR_WALK_DURATION, true);
+        characterWalk(playerImage, playerImageOrigPos.x, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, true);
 
         CanvasGroup canvasGroup = backgroundPanel.GetComponent<CanvasGroup>();
         canvasGroup.DOKill();
