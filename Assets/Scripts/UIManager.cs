@@ -115,7 +115,7 @@ public class UIManager : MonoBehaviour
 
         // equips the starting weapons
         EquipGearCard(GearType.Weapon, playerController.playerWeapon.name, $"Deals 1 to {playerController.playerWeapon.weaponDie} Damage");
-        EquipGearCard(GearType.Armor, playerController.playerArmor.name, $"Protects against 1 to {playerController.playerWeapon.weaponDie} Damage");
+        EquipGearCard(GearType.Armor, playerController.playerArmor.name, $"Protects against 1 to {playerController.playerArmor.armorDie} Damage");
 
         // sets the original position of all the combat ui
         /*
@@ -689,7 +689,7 @@ public class UIManager : MonoBehaviour
         Transform armorDescText = pauseArmorCardUI.transform.Find("Description");
 
         if (armorNameText.TryGetComponent<TMP_Text>(out TMP_Text nameTextA)) {nameTextA.text = playerController.playerArmor.name;}
-        if (armorDescText.TryGetComponent<TMP_Text>(out TMP_Text descTextA)) {descTextA.text = $"Protects against 1 to {playerController.playerWeapon.weaponDie} damage";}
+        if (armorDescText.TryGetComponent<TMP_Text>(out TMP_Text descTextA)) {descTextA.text = $"Protects against 1 to {playerController.playerArmor.armorDie} damage";}
     }
 
     public void ResumeGame()

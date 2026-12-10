@@ -170,10 +170,9 @@ public class CombatManager : MonoBehaviour
                     uiManager.enableVictoryUI();
                 }
 
-                await Awaitable.WaitForSecondsAsync(UIManager.DEATH_DURATION, destroyCancellationToken);
-
                 if (enemyLooted == false)
                 {
+                    //await Awaitable.WaitForSecondsAsync(UIManager.DEATH_DURATION, destroyCancellationToken);
                     uiManager.lootEnemy();
                     enemyLooted = true;
                 }
