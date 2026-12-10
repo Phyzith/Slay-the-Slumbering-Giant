@@ -22,7 +22,7 @@ public class MoveRibbonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         Debug.Log("Button Entered");
         audioManager.PlayAudio("Cloth1");
         rectTransform.DOKill();
-        rectTransform.DOAnchorPos(origPos + new Vector2(moveDistance, 0f), 1f);
+        rectTransform.DOAnchorPos(origPos + new Vector2(moveDistance, 0f), 1f).SetUpdate(true);;
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -30,6 +30,6 @@ public class MoveRibbonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         Debug.Log("Button Exited");
         audioManager.PlayAudio("Cloth2");
         rectTransform.DOKill();
-        rectTransform.DOAnchorPos(origPos, .25f);
+        rectTransform.DOAnchorPos(origPos, .25f).SetUpdate(true);;
     }
 }

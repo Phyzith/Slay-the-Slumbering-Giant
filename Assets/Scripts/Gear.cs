@@ -41,16 +41,16 @@ public class Gear
     public static readonly Armor leatherArmor = new Armor("Leather Armor", 6);
     public static readonly Armor leakyBarrel = new Armor("Leaky Barrel", 2);
     public static readonly Armor fiveOfDiamonds = new Armor("5 of Diamonds", 13);
-    public static readonly Armor plateMail = new Armor("Plate Mail", 4);
-    public static readonly Armor shieldMask = new Armor("Shield Mask", 4);
+    public static readonly Armor plateMail = new Armor("Plate Mail", 9);
+    public static readonly Armor shieldMask = new Armor("Shield Mask", 7);
     public static readonly Armor cloak = new Armor("Cloak", 3);
     public static readonly Armor feetGloves = new Armor("Feet Gloves", 2);
     public static readonly Armor bellHelm = new Armor("Bell Helm", 8);
     public static readonly Armor stilts = new Armor("Stilts", 5);
     public static readonly Armor polkaDotCloak = new Armor("Polka Dot Cloak", 10);
-    public static readonly Armor smokeHat = new Armor("Smokey Hat", 15);
+    public static readonly Armor smokeHat = new Armor("Smokey Hat", 10);
     public static readonly Armor threatOfTreason = new Armor("Threat of Treason", 20);
-    public static readonly Armor potArmor = new Armor("Pot Armor", 6);
+    public static readonly Armor potArmor = new Armor("Pot Armor", 7);
     public static readonly Armor shell = new Armor("Shell", 12);
     public static readonly Armor otherTwig = new Armor("'Twig'", 3);
 }

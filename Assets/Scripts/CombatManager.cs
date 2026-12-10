@@ -28,6 +28,9 @@ public class CombatManager : MonoBehaviour
     // thresholds
     public int FLEE_THRESHOLD = 15;
     public int CONVINCE_THRESHOLD = 20;
+
+    // consts
+    public int ENEMY_DEBUF = 3;
     
     // Boss variables
     public bool isBossFight = false;
@@ -47,41 +50,45 @@ public class CombatManager : MonoBehaviour
     public Image giantImage;
 
     //                          Name                            MaxHealth   Health  Weapon              Armor                   Spawn Chances
-    Enemy[] plainsEnemies =    {new Enemy("Teapot Man",         4,          4,      Gear.knife,         Gear.potArmor,          10),
-                                new Enemy("Barrel Boy",         2,          2,      Gear.knife,         Gear.leakyBarrel,       10),
-                                new Enemy("Pot Lady",           3,          3,      Gear.wand,          Gear.noArmor,           5),
-                                new Enemy("Rogue Knight",       5,          5,      Gear.longSword,     Gear.plateMail,         5),
+    Enemy[] plainsEnemies =    {new Enemy("Teapot Man",         4,          4,      Gear.knife,         Gear.potArmor,          9),
+                                new Enemy("Barrel Boy",         2,          2,      Gear.knife,         Gear.leakyBarrel,       9),
+                                //new Enemy("Pot Lady",           3,          3,      Gear.wand,          Gear.noArmor,           6),
+                                new Enemy("Rogue Knight",       5,          5,      Gear.longSword,     Gear.plateMail,         6),
                                 new Enemy("Saw Man",            2,          2,      Gear.saw,           Gear.shieldMask,        7),
                                 new Enemy("Flute Creature",     4,          4,      Gear.flute,         Gear.noArmor,           7),
-                                new Enemy("King of the Hills",  5,          5,      Gear.slipper,       Gear.threatOfTreason,   1),
-                                new Enemy("Pot Father",         10,         10,     Gear.potSmasher,    Gear.potArmor,          3)
+                                new Enemy("King of the Hills",  5,          5,      Gear.slipper,       Gear.threatOfTreason,   3),
+                                new Enemy("Pot Father",         10,         10,     Gear.potSmasher,    Gear.potArmor,          5),
+                                new Enemy("Doll Creature",      4,          4,      Gear.noWeapon,      Gear.potArmor,          6),
+                                new Enemy("Elephant Man",       5,          5,      Gear.trident,       Gear.stilts,            6)
                                 };
     
     Enemy[] pathEnemies =      {new Enemy("Traveler",           4,          4,      Gear.shortSword,    Gear.leatherArmor,      7),
                                 new Enemy("Jester",             2,          2,      Gear.bootSpikes,    Gear.fiveOfDiamonds,    3),
-                                new Enemy("Bandit",             3,          3,      Gear.knife,         Gear.cloak,             10),
-                                new Enemy("Heretic",            4,          4,      Gear.staff,         Gear.cloak,             10),
-                                new Enemy("Hermit",             5,          5,      Gear.scissors,      Gear.leatherArmor,      10),
+                                new Enemy("Bandit",             3,          3,      Gear.knife,         Gear.cloak,             8),
+                                new Enemy("Heretic",            4,          4,      Gear.staff,         Gear.cloak,             8),
+                                new Enemy("Hermit",             5,          5,      Gear.scissors,      Gear.leatherArmor,      8),
                                 new Enemy("Rogue Bard",         4,          4,      Gear.drums,         Gear.cloak,             7),
                                 new Enemy("Rogue Smith",        6,          6,      Gear.shortSword,    Gear.leatherArmor,      7),
                                 new Enemy("String Creature",    5,          5,      Gear.violin,        Gear.noArmor,           5),
+                                new Enemy("Shielded Shaman",      8,          8,      Gear.halberd,       Gear.shieldMask,        3)
                                 };
                         
     Enemy[] forestEnemies =    {new Enemy("Pot Man",            3,          3,      Gear.shortBow,      Gear.leatherArmor,      7),
                                 new Enemy("Forest Mother",      10,         15,     Gear.cryingBaby,    Gear.polkaDotCloak,     2),
                                 new Enemy("Frog Shaman",        10,         10,     Gear.babyOnAStick,  Gear.smokeHat,          2),
-                                new Enemy("Grassling",          2,          2,      Gear.noWeapon,      Gear.noArmor,           10),
+                                new Enemy("Grassling",          2,          2,      Gear.noWeapon,      Gear.noArmor,           8),
                                 new Enemy("Pot Head",           3,          3,      Gear.brush,         Gear.noArmor,           7),
-                                new Enemy("Stumpling",          4,          4,      Gear.knife,         Gear.smokeHat,          10),
+                                new Enemy("Stumpling",          4,          4,      Gear.knife,         Gear.smokeHat,          8),
                                 new Enemy("Snail Man",          3,          3,      Gear.noWeapon,      Gear.shell,             5),
-                                new Enemy("Twigling",           5,          5,      Gear.twig,          Gear.leatherArmor,      10),
+                                new Enemy("Twigling",           5,          5,      Gear.twig,          Gear.leatherArmor,      8),
+                                new Enemy("Bell Boy",           3,          3,      Gear.joeBident,     Gear.bellHelm,          8),
                                 };
     
-    Enemy[] seaEnemies =       {new Enemy("Fish Man",           3,          3,      Gear.shortSword,    Gear.noArmor,           10),
-                                new Enemy("Baracuda with a Bow",4,          4,      Gear.crossbow,      Gear.leatherArmor,      7),
-                                new Enemy("Beach Creature",     2,          2,      Gear.fishingRod,    Gear.noArmor,           7),
+    Enemy[] seaEnemies =       {new Enemy("Fish Man",           3,          3,      Gear.shortSword,    Gear.noArmor,           8),
+                                new Enemy("Baracuda with a Bow",4,          4,      Gear.crossbow,      Gear.leatherArmor,      6),
+                                new Enemy("Beach Creature",     2,          2,      Gear.fishingRod,    Gear.noArmor,           6),
                                 new Enemy("Fish Father",        8,          8,      Gear.longSword,     Gear.plateMail,         3),
-                                new Enemy("Mariner",            6,          6,      Gear.scissors,      Gear.cloak,             7)
+                                new Enemy("Mariner",            6,          6,      Gear.scissors,      Gear.cloak,             6)
                                 };
 
     Enemy slumberingGiant =     new Enemy("Slumbering Giant",   10,         10,     Gear.shortSword,    Gear.leatherArmor,      10);
@@ -128,7 +135,7 @@ public class CombatManager : MonoBehaviour
             Debug.Log($"Playing: {playerController.playerWeapon.weaponSound}");
             int roll = rollDie(playerController.playerWeapon.weaponDie);
             if (playerWeakened) { roll = Mathf.Max(1, roll - 2); playerWeakened = false; }
-            int damage = Mathf.Max(0, roll - rollDie(enemy.armor.armorDie));
+            int damage = Mathf.Max(0, roll - rollDie(enemy.armor.armorDie) + rollDie(ENEMY_DEBUF));
             
             bool staggered = false;
             if (isBossFight && nextBossMove == "Earthshatter")
@@ -293,7 +300,7 @@ public class CombatManager : MonoBehaviour
         uiManager.canCombat = false;
         audioManager.PlayAudio(enemy.weapon.weaponSound);
 
-        int damage = rollDie(enemy.weapon.weaponDie) - rollDie(playerController.playerArmor.armorDie);
+        int damage = rollDie(enemy.weapon.weaponDie) - rollDie(playerController.playerArmor.armorDie) - rollDie(ENEMY_DEBUF);
         if (isBossFight) {
             damage = 0;
             int baseDmg = rollDie(enemy.weapon.weaponDie) + (bossPhase - 1); // +1 dmg per phase
@@ -395,8 +402,8 @@ public class CombatManager : MonoBehaviour
         enemy = new Enemy(slumberingGiant);
         uiManager.loadCharacterSprites("Slumbering Giant");
         uiManager.enemyImage.DOFade(1f, 0f); 
-        enemy.maxHealth = 12;
-        enemy.health = 12;
+        enemy.maxHealth = 16;
+        enemy.health = 16;
         isBossFight = true;
         bossPhase = 1;
         turnCount = 0;

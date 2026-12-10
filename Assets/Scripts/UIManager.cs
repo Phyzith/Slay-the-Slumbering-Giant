@@ -37,6 +37,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Canvas combatUI;
     [SerializeField] private TMP_Text messageUI;
     [SerializeField] private GameObject pauseUI;
+    [SerializeField] private GameObject pauseWeaponCardUI;
+    [SerializeField] private GameObject pauseArmorCardUI;
     [SerializeField] private GameObject tutorialUI;
     [SerializeField] private GameObject combatTutorialUI;
     [SerializeField] private GameObject compassUI;
@@ -675,6 +677,19 @@ public class UIManager : MonoBehaviour
         pauseUI.SetActive(true);
         Time.timeScale = 0f;
         isPaused = true;
+        playerController.canExplore = false;
+
+        Transform weaponNameText = pauseWeaponCardUI.transform.Find("Name");
+        Transform weaponDescText = pauseWeaponCardUI.transform.Find("Description");
+
+        if (weaponNameText.TryGetComponent<TMP_Text>(out TMP_Text nameTextW)) {nameTextW.text = playerController.playerWeapon.name;}
+        if (weaponDescText.TryGetComponent<TMP_Text>(out TMP_Text descTextW)) {descTextW.text = $"Deals 1 to {playerController.playerWeapon.weaponDie} damage";}
+
+        Transform armorNameText = pauseArmorCardUI.transform.Find("Name");
+        Transform armorDescText = pauseArmorCardUI.transform.Find("Description");
+
+        if (armorNameText.TryGetComponent<TMP_Text>(out TMP_Text nameTextA)) {nameTextA.text = playerController.playerArmor.name;}
+        if (armorDescText.TryGetComponent<TMP_Text>(out TMP_Text descTextA)) {descTextA.text = $"Protects against 1 to {playerController.playerWeapon.weaponDie} damage";}
     }
 
     public void ResumeGame()
@@ -682,6 +697,7 @@ public class UIManager : MonoBehaviour
         pauseUI.SetActive(false);
         Time.timeScale = 1f;
         isPaused = false;
+        playerController.canExplore = true;
     }
 
 // -- Compass UI --------------------
@@ -734,8 +750,8 @@ public class UIManager : MonoBehaviour
             deathUI.alpha = 0;
             audioManager.SetBackgroundMusic("WalkingHomeAtMidnight");
 
-            if (enemy.name == "") {deathText.text = "You have Fallen!";}
-            else {deathText.text = $"You Have Fallen to {enemy.name}!";}
+            if (enemy.name == "") {deathText.text = "You have Fallen";}
+            else {deathText.text = $"You Have Fallen to {enemy.name}";}
 
             deathUI.DOFade(1f, 2f).OnComplete(() =>
             {

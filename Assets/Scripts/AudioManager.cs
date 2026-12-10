@@ -88,7 +88,8 @@ public class AudioManager : MonoBehaviour
     public void SetBackgroundMusic(string songName)
     {
         if (songName == currMusicName) {return;}
-
+        currMusicName = songName;
+        
         float FADE_TIME = 0.5f;
 
         musicSource.DOFade(0f, FADE_TIME).OnComplete(() => {
