@@ -146,20 +146,31 @@ public class CombatManager : MonoBehaviour
             
 
             if (enemy.health <= 0) { // checks to see if the enemy is dead
+                audioManager.SetMusicWithHex(playerController.getHexNameFromLocation());
                 isBossFight = false;
                 hasStartedBossFight = false;
                 uiManager.disableCombatUI();
                 uiManager.playerWalkOffscreen();
                 uiManager.characterDeath(uiManager.enemyImage);
                 giantManager.MoveGiant();
-                uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
+                uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 3);
                 uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
                 replenishMovement();
+
+                if (enemy.name == "Slumbering Giant")
+                {
+                    giantManager.giantCell = new Vector3Int(-9999, -9999, -9999);
+                    uiManager.enableVictoryUI();
+                }
+
+                await Awaitable.WaitForSecondsAsync(UIManager.DEATH_DURATION, destroyCancellationToken);
+
                 if (enemyLooted == false)
                 {
                     uiManager.lootEnemy();
                     enemyLooted = true;
                 }
+
                 return;
             }
             
@@ -205,6 +216,7 @@ public class CombatManager : MonoBehaviour
             int fleeDie = rollDie(20) + rollDie((playerController.maxHealth/playerController.health) * 10);
             if (fleeDie >= 15) 
             {
+                audioManager.SetMusicWithHex(playerController.getHexNameFromLocation());
                 uiManager.SendMessage($"You Escaped the {enemy.name}!", 100, Color.green, Screen.width / 2, -Screen.height / 8);
                 giantManager.MoveGiant();
                 isBossFight = false;
@@ -230,10 +242,11 @@ public class CombatManager : MonoBehaviour
             if (fleeDie >= 20) 
             {
                 //uiManager.SendMessage("You Befriended Them!", 100, Color.green, Screen.width / 2, Screen.height / 4);
+                audioManager.SetMusicWithHex(playerController.getHexNameFromLocation());
                 giantManager.MoveGiant();
                 isBossFight = false;
                 hasStartedBossFight = false;
-                uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 8);
+                uiManager.SendMessage($"The Slumbering Giant is {giantManager.getGiantCompassDirection()}", 100, Color.black, Screen.width / 2, -Screen.height / 3);
                 uiManager.SetCompassDirection(giantManager.getGiantCompassDirection());
                 uiManager.disableCombatUI();
                 uiManager.playerWalkOffscreen();
@@ -304,9 +317,12 @@ public class CombatManager : MonoBehaviour
             uiManager.characterDeath(uiManager.playerImage);
             uiManager.enemyWalkOffscreen();
             uiManager.disableCombatUI();
-            //uiManager.enableDeathUI(enemy);
-            if (dataManager != null) dataManager.ResetData();
-            dataManager.isRunActive = false;
+            uiManager.enableDeathUI(enemy);
+            if (dataManager != null)
+            {
+                dataManager.ResetData();
+                dataManager.isRunActive = false;
+            }
             //SceneManager.LoadScene(0);
             return;
         }
@@ -331,7 +347,8 @@ public class CombatManager : MonoBehaviour
                 enemy = chooseEnemy(seaEnemies);
                 break;
             default:
-                Debug.Log("Either there is a new type of hex or a mispelling in the switch statement");
+                Debug.LogWarning($"Unknown hex name: '{hex.name}'");
+                enemy = chooseEnemy(plainsEnemies);
                 break;
         }
 
@@ -357,7 +374,7 @@ public class CombatManager : MonoBehaviour
 
         foreach (Enemy enemy in enemies)
         {
-            if (randomValue <= enemy.spawnChances)
+            if (randomValue < enemy.spawnChances)
             {
                 return new Enemy(enemy);
             }
@@ -374,11 +391,12 @@ public class CombatManager : MonoBehaviour
 
         uiManager.resetEnemyImage();
         uiManager.enableCombatUI();
+        audioManager.SetBackgroundMusic("AcrossTheRealm");
         enemy = new Enemy(slumberingGiant);
         uiManager.loadCharacterSprites("Slumbering Giant");
         uiManager.enemyImage.DOFade(1f, 0f); 
-        enemy.maxHealth = 24;
-        enemy.health = 24;
+        enemy.maxHealth = 12;
+        enemy.health = 12;
         isBossFight = true;
         bossPhase = 1;
         turnCount = 0;
@@ -417,8 +435,8 @@ public class Enemy
     public Enemy(Enemy otherEnemy) 
     {
         this.name = otherEnemy.name;
-        this.health = otherEnemy.health;
         this.maxHealth = otherEnemy.maxHealth;
+        this.health = otherEnemy.maxHealth;
         this.weapon = otherEnemy.weapon;
         this.armor = otherEnemy.armor;
         this.spawnChances = otherEnemy.spawnChances;

@@ -41,8 +41,8 @@ public class PlayerController : MonoBehaviour
     public Camera mainCamera;
     private Vector3 currentVelocity = Vector3.zero;
     private Vector3 targetPosition = Vector3.zero;
-    private Vector3Int currentCellPos;
-    public bool canExplore = true;
+    public Vector3Int currentCellPos;
+    public bool canExplore = false;
 
     [Header("Buttons")]
     [SerializeField] private Button stayButton;
@@ -69,6 +69,11 @@ public class PlayerController : MonoBehaviour
         new Vector3Int(-1,  0, 0), // South-West
         new Vector3Int(-1,  1, 0), // North-West
     };
+
+    void Awake()
+    {
+
+    }
 
     void Start()
     {
@@ -97,7 +102,7 @@ public class PlayerController : MonoBehaviour
                 targetPosition = new Vector3(selectedHexWorldCenter.x, selectedHexWorldCenter.y, transform.position.z);
                 playerMovement -= selectedHex.movementCost;
 
-                currentCellPos = selectedHexPos; // new
+                currentCellPos = selectedHexPos;
             }
         }
 
@@ -138,6 +143,14 @@ public class PlayerController : MonoBehaviour
         return new Vector3Int(0,0,0);
     }
 
+    public string getHexNameFromLocation()
+    {
+        Vector3Int cellPosition = targetTilemap.WorldToCell(transform.position);
+        TileBase tile = targetTilemap.GetTile(cellPosition);
+
+        return tile.name;
+    }
+
     bool isHexAdjacent(Vector3Int cellPos) 
     {
         bool isAdjacentHex = false;
@@ -154,6 +167,9 @@ public class PlayerController : MonoBehaviour
         {
             isAdjacentHex = true;
             audioManager.PlayAudio(walkSounds);
+            Debug.Log($"You are in {targetTilemap.GetTile(cellPos).name}");
+            audioManager.SetMusicWithHex(targetTilemap.GetTile(cellPos).name);
+
         }
 
         return isAdjacentHex;

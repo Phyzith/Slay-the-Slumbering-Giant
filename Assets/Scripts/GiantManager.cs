@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI; 
 
-
-
 public class GiantManager : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
@@ -42,6 +40,8 @@ public class GiantManager : MonoBehaviour
     void Start()
     {
         giantCell = new Vector3Int(Random.Range(-4, 4), Random.Range(-4, 4), 0);
+        if (giantCell == new Vector3Int(0,0,0)) {giantCell = new Vector3Int(0,1,0);}
+
         giantPos = tilemap.GetCellCenterWorld(giantCell);
         giantHex = tilemap.GetTile<CustomHex>(giantCell);
 
@@ -66,15 +66,17 @@ public class GiantManager : MonoBehaviour
     public void MoveGiant()
     {
         bool isEvenCell = Mathf.Abs(giantCell.x) % 2 == 0;
-        int moveDirection = Random.Range(0, 6); // returns 1-6 where the number is the direction the giant will move.
-        Vector3Int move;
+        Vector3Int[] dirs = isEvenCell ? EvenColDirs : OddColDirs;
+        Vector3Int targetCell = giantCell + dirs[Random.Range(0, 6)];
 
-        if (isEvenCell) {move = EvenColDirs[moveDirection];}
-        else {move = OddColDirs[moveDirection];}
+        CustomHex targetHex = tilemap.GetTile<CustomHex>(targetCell);
 
-        if (tilemap.GetTile<CustomHex>(giantCell + move).name != "VoidHex") 
+        if (targetHex != null &&
+            targetHex.name != "VoidHex" &&
+            targetHex.name != "CityHex" &&
+            targetCell != playerController.currentCellPos)
         {
-            SetGiantLocation(giantCell + move);
+            SetGiantLocation(targetCell);
         }
 
         printGiantLocation();

@@ -4,6 +4,9 @@ using DG.Tweening;
 
 public class AudioManager : MonoBehaviour
 {
+    [Header("Managers")]
+    [SerializeField] private PlayerController playerController;
+
     [Header("Audio Source")]
     public AudioSource audioSource;
     public AudioSource musicSource;
@@ -15,8 +18,16 @@ public class AudioManager : MonoBehaviour
     public static AudioClip ribbonOff;
     public static AudioClip turnPage;
 
+    [Header("Audio Settings")]
+    public float musicVolume = 0.3f;
+
+    private string currMusicName;
+
     void Start()
     {
+        SetBackgroundMusic("TheWaterRemains");
+        musicSource.volume = .3f;
+
         clickOn = Resources.Load<AudioClip>("Audio/ClickOn");
         turnPage = Resources.Load<AudioClip>("Audio/TurnPage");
         clickOff = Resources.Load<AudioClip>("Audio/ClickOff");
@@ -26,9 +37,9 @@ public class AudioManager : MonoBehaviour
 
     void Update()
     {
-        
     }
 
+/*
     void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -44,6 +55,7 @@ public class AudioManager : MonoBehaviour
         // Finds the AudioSource in the newly loaded scene
         audioSource = FindFirstObjectByType<AudioSource>();
     }
+*/
 
     public void PlayAudio(string audioName, float volume)
     {
@@ -75,11 +87,50 @@ public class AudioManager : MonoBehaviour
 
     public void SetBackgroundMusic(string songName)
     {
+        if (songName == currMusicName) {return;}
+
         float FADE_TIME = 0.5f;
 
         musicSource.DOFade(0f, FADE_TIME).OnComplete(() => {
             musicSource.clip = Resources.Load<AudioClip>($"Audio/{songName}");
-            musicSource.DOFade(1f, FADE_TIME);
+            musicSource.Play();
+            musicSource.DOFade(musicVolume, FADE_TIME);
         });
+    }
+
+    public void SetMusicWithHex(string hexType)
+    {
+        switch(hexType)
+        {
+            case string h when h == playerController.currentHexType:
+            case string hh when hh == playerController.currentHexType + "_H":
+                Debug.Log("Its the same hex bozo");
+                break;
+            case "PlainsHex":
+            case "PathHex":
+            case "PlainsHex_H":
+            case "PathHex_H":
+                string musicName = "DawnOfTheLongRoad";
+                SetBackgroundMusic(musicName);
+                currMusicName = musicName;
+                break;
+            case "ForestHex":
+            case "ForestHex_H":
+                musicName = "MayYouHave";
+                SetBackgroundMusic(musicName);
+                currMusicName = musicName;
+                break;
+            case "SeaHex":
+            case "SeaHex_H":
+                musicName = "ACelticBlessing";
+                SetBackgroundMusic(musicName);
+                currMusicName = musicName;
+                break;
+            default:
+                musicName = "DawnOfTheLongRoad";
+                SetBackgroundMusic(musicName);
+                currMusicName = musicName;
+                break;
+        }
     }
 }

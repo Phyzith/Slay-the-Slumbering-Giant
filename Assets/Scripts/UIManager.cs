@@ -15,6 +15,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private CombatManager combatManager;
     [SerializeField] private GiantManager giantManager;
     [SerializeField] private AudioManager audioManager;
+    [SerializeField] private DataManager dataManager;
 
     // UI
     [SerializeField] private GameObject backgroundPanel;
@@ -30,6 +31,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Transform gearPanel;
     [SerializeField] private GameObject lootCardTemplate;
     [SerializeField] private Transform lootPanel;
+    [SerializeField] private CanvasGroup lootCanvas;
     [SerializeField] private GameObject toolbarPanel;
     [SerializeField] private Canvas explorationUI;
     [SerializeField] private Canvas combatUI;
@@ -39,11 +41,16 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject combatTutorialUI;
     [SerializeField] private GameObject compassUI;
     [SerializeField] private GameObject compassArrowUI;
+    [SerializeField] public Button convinceButton;
+    [SerializeField] public Button fleeButton;
+    [SerializeField] public Button combatButton;
     [SerializeField] private TMP_Text convincePercentUI;
     [SerializeField] private TMP_Text fleePercentUI;
     [SerializeField] private TMP_Text combatPercentUI;
     [SerializeField] private CanvasGroup deathUI;
     [SerializeField] private TMP_Text deathText;
+    [SerializeField] private CanvasGroup victoryUI;
+    [SerializeField] public CanvasGroup prologueUI;
 
     // Cards
     private Dictionary<GearType, GameObject> equippedCards = new();
@@ -57,15 +64,28 @@ public class UIManager : MonoBehaviour
     public float UI_MOVE_DURATION = .25f;
     public float ATTACK_ANIM_DURATION = .25f;
     public float ATTACK_ANIM_SIZE_MULT = 2f;
-    public float CHAR_OFFSCREEN_X = 1200f; 
+    //public float CHAR_OFFSCREEN_X = 1200f; 
     public float SLIDER_SPEED = 1;
+    public const float DEATH_DURATION = 2;
 
     // Original Position Saves
-    private Vector3 toolbarPanelOrigPos;
-    private Vector3 playerHealthSliderOrigPos;
-    private Vector3 playerHealthTextOrigPos;
-    private Vector3 enemyHealthSliderOrigPos;
-    private Vector3 enemyHealthTextOrigPos;
+    // private Vector3 toolbarPanelOrigPos;
+    // private Vector3 playerHealthSliderOrigPos;
+    // private Vector3 playerHealthTextOrigPos;
+    // private Vector3 enemyHealthSliderOrigPos;
+    // private Vector3 enemyHealthTextOrigPos;
+
+    // Original Position Saves
+    private RectTransform canvasRect;
+    private RectTransform toolbarRect;
+    private RectTransform enemySliderRect;
+    private Vector2 toolbarPanelOrigPos;
+    private Vector2 enemyHealthSliderOrigPos;
+
+    // Offscreen distances, computed from the current canvas sizeF
+    private float OffscreenX => canvasRect.rect.width;
+    private float OffscreenY => canvasRect.rect.height;
+    private float CharOffscreenX => canvasRect.rect.width * 0.5f + enemyImage.rectTransform.rect.width;
 
     // Character Original Data
     private Color enemyImageOrigColor;
@@ -78,6 +98,7 @@ public class UIManager : MonoBehaviour
     int numLootCards = 0;
     public static bool isPaused = false;
     public bool isTutorialActive = true;
+    public bool isPrologueActive = true;
     public bool canCombat = true;
     private bool isDeathUIActive = false;
 
@@ -95,6 +116,7 @@ public class UIManager : MonoBehaviour
         EquipGearCard(GearType.Armor, playerController.playerArmor.name, $"Protects against 1 to {playerController.playerWeapon.weaponDie} Damage");
 
         // sets the original position of all the combat ui
+        /*
         toolbarPanelOrigPos = toolbarPanel.transform.position;
         playerHealthSliderOrigPos = playerHealthSlider.transform.position;
         playerHealthTextOrigPos = playerHealthText.transform.position;
@@ -102,6 +124,18 @@ public class UIManager : MonoBehaviour
         enemyHealthSliderOrigPos = enemyHealthSlider.transform.position;
         enemyHealthTextOrigPos = enemyHealthText.transform.position;
         enemyImageOrigPos = enemyImage.rectTransform.anchoredPosition;
+        */
+
+        // cache rects
+        canvasRect      = (RectTransform)combatUI.transform;
+        toolbarRect     = (RectTransform)toolbarPanel.transform;
+        enemySliderRect = (RectTransform)enemyHealthSlider.transform;
+
+        // sets the original (anchored) position of all the combat ui
+        toolbarPanelOrigPos      = toolbarRect.anchoredPosition;
+        enemyHealthSliderOrigPos = enemySliderRect.anchoredPosition;
+        playerImageOrigPos       = playerImage.rectTransform.anchoredPosition;
+        enemyImageOrigPos        = enemyImage.rectTransform.anchoredPosition;
 
         // sets character image original data
         enemyImageOrigColor = enemyImage.color;
@@ -276,15 +310,25 @@ public class UIManager : MonoBehaviour
             character = enemyImage;
         }
 
-        
-        Vector3 origPosition = character.transform.position;
-        Vector3 origScale = character.transform.localScale;
+        // Vector3 origPosition = character.transform.position;
+        // Vector3 origScale = character.transform.localScale;
+
+        RectTransform rect = character.rectTransform;
+        Vector2 origPosition = rect.anchoredPosition;
+        Vector3 origScale = rect.localScale;
+        float lunge = 100f * direction;
+
+        // Sequence seq = DOTween.Sequence();
+        // seq.Append(character.transform.DOMove(character.transform.position + new Vector3(100 * direction, 0, 0), ATTACK_ANIM_DURATION/2).SetEase(Ease.InOutQuad));
+        // seq.Join(character.transform.DOScale(origScale * ATTACK_ANIM_SIZE_MULT, ATTACK_ANIM_DURATION/2));
+        // seq.Append(character.transform.DOMove(origPosition, ATTACK_ANIM_DURATION/2).SetEase(Ease.InOutQuad));
+        // seq.Join(character.transform.DOScale(origScale, ATTACK_ANIM_DURATION/2));
 
         Sequence seq = DOTween.Sequence();
-        seq.Append(character.transform.DOMove(character.transform.position + new Vector3(100 * direction, 0, 0), ATTACK_ANIM_DURATION/2).SetEase(Ease.InOutQuad));
-        seq.Join(character.transform.DOScale(origScale * ATTACK_ANIM_SIZE_MULT, ATTACK_ANIM_DURATION/2));
-        seq.Append(character.transform.DOMove(origPosition, ATTACK_ANIM_DURATION/2).SetEase(Ease.InOutQuad));
-        seq.Join(character.transform.DOScale(origScale, ATTACK_ANIM_DURATION/2));
+        seq.Append(rect.DOAnchorPos(origPosition + new Vector2(lunge, 0), ATTACK_ANIM_DURATION / 2).SetEase(Ease.InOutQuad));
+        seq.Join(rect.DOScale(origScale * ATTACK_ANIM_SIZE_MULT, ATTACK_ANIM_DURATION / 2));
+        seq.Append(rect.DOAnchorPos(origPosition, ATTACK_ANIM_DURATION / 2).SetEase(Ease.InOutQuad));
+        seq.Join(rect.DOScale(origScale, ATTACK_ANIM_DURATION / 2));
 
         seq.OnComplete(() => {
             canCombat = true;
@@ -294,6 +338,8 @@ public class UIManager : MonoBehaviour
     private void characterWalk(Image character, float targetX, float groundY, int numHops, float hopHeight, float duration, bool isWalkingIn)
     {
         if (numHops <= 0) return;
+
+        DisableAllCombatButtons();
 
         RectTransform rect = character.rectTransform;
         rect.DOKill(); // kill any walk already running on this character
@@ -348,6 +394,7 @@ public class UIManager : MonoBehaviour
         seq.SetLink(character.gameObject);
         seq.OnComplete(() => 
         {
+            EnableAllCombatButtons();
             rect.anchoredPosition = new Vector2(targetX, groundY); // snaps to the ground
             canCombat = true;
         });
@@ -355,14 +402,22 @@ public class UIManager : MonoBehaviour
 
     public void resetEnemyImage()
     {
-        enemyImage.rectTransform.position = enemyImageOrigPos;
-        enemyImage.rectTransform.localRotation = enemyImageOrigRot;
-        enemyImage.color = enemyImageOrigColor;
-        enemyImage.color = playerController.getCurrentHexColor();
+        enemyImage.DOKill();                      // kills the death sequence (targets the Image)
+        enemyImage.rectTransform.DOKill();        // kills walk/attack tweens on the rect
+
+        enemyImage.rectTransform.anchoredPosition = enemyImageOrigPos;
+        enemyImage.rectTransform.localRotation    = enemyImageOrigRot;
+
+        // enemyImage.color = enemyImageOrigColor;
+        // enemyImage.color = playerController.getCurrentHexColor();
+
+        Color c = playerController.getCurrentHexColor();
+        c.a = 1f;                                 // undo any fade from the death animation
+        enemyImage.color = c;
     }
 
-    public void enemyWalkOffscreen() {characterWalk(enemyImage,  CHAR_OFFSCREEN_X,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, false);}
-    public void playerWalkOffscreen() {characterWalk(playerImage, -CHAR_OFFSCREEN_X, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, false);}
+    public void enemyWalkOffscreen() {characterWalk(enemyImage,  CharOffscreenX,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, false);}
+    public void playerWalkOffscreen() {characterWalk(playerImage, -CharOffscreenX, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, false);}
 
 // -- COMBAT UI --------------------
 
@@ -390,10 +445,21 @@ public class UIManager : MonoBehaviour
         backgroundPanel.SetActive(false);
 
         // moves all ui onscreen instantly
+        // enemyImage.rectTransform.DOKill();
+        // playerImage.rectTransform.DOKill();
+        // toolbarPanel.transform.position = toolbarPanelOrigPos;
+        // enemyHealthSlider.transform.position = enemyHealthSliderOrigPos;
+        // enemyImage.rectTransform.anchoredPosition  = enemyImageOrigPos;
+        // playerImage.rectTransform.anchoredPosition = playerImageOrigPos;
+        // backgroundPanel.GetComponent<CanvasGroup>().alpha = 1f;
+
+        toolbarRect.DOKill();
+        enemySliderRect.DOKill();
         enemyImage.rectTransform.DOKill();
         playerImage.rectTransform.DOKill();
-        toolbarPanel.transform.position = toolbarPanelOrigPos;
-        enemyHealthSlider.transform.position = enemyHealthSliderOrigPos;
+
+        toolbarRect.anchoredPosition     = toolbarPanelOrigPos;
+        enemySliderRect.anchoredPosition = enemyHealthSliderOrigPos;
         enemyImage.rectTransform.anchoredPosition  = enemyImageOrigPos;
         playerImage.rectTransform.anchoredPosition = playerImageOrigPos;
         backgroundPanel.GetComponent<CanvasGroup>().alpha = 1f;
@@ -423,30 +489,53 @@ public class UIManager : MonoBehaviour
         backgroundPanel.SetActive(true);
         explorationUI.enabled = false;
 
-        // moves all ui offscreen instantly
+        // stops anything still running from the last fight
+        toolbarRect.DOKill();
+        enemySliderRect.DOKill();
         enemyImage.rectTransform.DOKill();
         playerImage.rectTransform.DOKill();
-        toolbarPanel.transform.position = toolbarPanelOrigPos + new Vector3(0, -UI_MOVE_DISTANCE, 0);
-        enemyHealthSlider.transform.position = enemyHealthSliderOrigPos + new Vector3(UI_MOVE_DISTANCE, 0, 0);
-        enemyImage.rectTransform.anchoredPosition  = new Vector2( CHAR_OFFSCREEN_X, enemyImageOrigPos.y);
-        playerImage.rectTransform.anchoredPosition = new Vector2(-CHAR_OFFSCREEN_X, playerImageOrigPos.y);
+
+        // moves all ui offscreen instantly
+        // enemyImage.rectTransform.DOKill();
+        // playerImage.rectTransform.DOKill();
+        // toolbarPanel.transform.position = toolbarPanelOrigPos + new Vector3(0, -UI_MOVE_DISTANCE, 0);
+        // enemyHealthSlider.transform.position = enemyHealthSliderOrigPos + new Vector3(UI_MOVE_DISTANCE, 0, 0);
+        // enemyImage.rectTransform.anchoredPosition  = new Vector2( CHAR_OFFSCREEN_X, enemyImageOrigPos.y);
+        // playerImage.rectTransform.anchoredPosition = new Vector2(-CHAR_OFFSCREEN_X, playerImageOrigPos.y);
+        // backgroundPanel.GetComponent<CanvasGroup>().alpha = 0f;
+
+        float charOffX = CharOffscreenX;
+        toolbarRect.anchoredPosition     = toolbarPanelOrigPos + new Vector2(0, -OffscreenY);
+        enemySliderRect.anchoredPosition = enemyHealthSliderOrigPos + new Vector2(OffscreenX, 0);
+        enemyImage.rectTransform.anchoredPosition  = new Vector2( charOffX, enemyImageOrigPos.y);
+        playerImage.rectTransform.anchoredPosition = new Vector2(-charOffX, playerImageOrigPos.y);
         backgroundPanel.GetComponent<CanvasGroup>().alpha = 0f;
 
         // animates the ui onto the screen
         moveCombatUIOnscreen();
     }
 
+/*
     private void moveCombatUIOffscreen() 
     {
-        toolbarPanel.transform.DOMove(toolbarPanel.transform.position + new Vector3(0, -UI_MOVE_DISTANCE, 0), UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
-        enemyHealthSlider.transform.DOMove(enemyHealthSlider.transform.position + new Vector3(UI_MOVE_DISTANCE, 0, 0), UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
-        float offscreenX = ((RectTransform)explorationUI.transform).rect.width; // or the combat canvas
-        //characterWalk(enemyImage,  offscreenX,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);
-        //characterWalk(playerImage, -offscreenX, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);
+        // toolbarPanel.transform.DOMove(toolbarPanel.transform.position + new Vector3(0, -UI_MOVE_DISTANCE, 0), UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        // enemyHealthSlider.transform.DOMove(enemyHealthSlider.transform.position + new Vector3(UI_MOVE_DISTANCE, 0, 0), UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        // float offscreenX = ((RectTransform)explorationUI.transform).rect.width; // or the combat canvas
+        // //characterWalk(enemyImage,  offscreenX,  enemyImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);
+        // //characterWalk(playerImage, -offscreenX, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION);
+
+        // CanvasGroup canvasGroup = backgroundPanel.GetComponent<CanvasGroup>();
+        // canvasGroup.DOKill();
+        // canvasGroup.DOFade(0f, UI_MOVE_DURATION).SetEase(Ease.OutQuad);
+
+        toolbarRect.DOAnchorPos(toolbarPanelOrigPos, UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        enemySliderRect.DOAnchorPos(enemyHealthSliderOrigPos, UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        characterWalk(enemyImage,  enemyImageOrigPos.x,  enemyImageOrigPos.y,  7, 30f, CHAR_WALK_DURATION, true);
+        characterWalk(playerImage, playerImageOrigPos.x, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, true);
 
         CanvasGroup canvasGroup = backgroundPanel.GetComponent<CanvasGroup>();
         canvasGroup.DOKill();
-        canvasGroup.DOFade(0f, UI_MOVE_DURATION).SetEase(Ease.OutQuad);
+        canvasGroup.DOFade(1f, UI_MOVE_DURATION).SetEase(Ease.OutQuad);
     }
 
     private void moveCombatUIOnscreen() 
@@ -460,6 +549,34 @@ public class UIManager : MonoBehaviour
         canvasGroup.DOKill();
         canvasGroup.DOFade(1f, UI_MOVE_DURATION).SetEase(Ease.OutQuad);
     }
+    */
+
+    private void moveCombatUIOffscreen()
+    {
+        toolbarRect.DOKill();
+        enemySliderRect.DOKill();
+
+        toolbarRect.DOAnchorPos(toolbarPanelOrigPos + new Vector2(0, -OffscreenY), UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        enemySliderRect.DOAnchorPos(enemyHealthSliderOrigPos + new Vector2(OffscreenX, 0), UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+
+        CanvasGroup canvasGroup = backgroundPanel.GetComponent<CanvasGroup>();
+        canvasGroup.DOKill();
+        canvasGroup.blocksRaycasts = false;   
+        canvasGroup.DOFade(0f, UI_MOVE_DURATION).SetEase(Ease.OutQuad);
+    }
+
+    private void moveCombatUIOnscreen()
+    {
+        toolbarRect.DOAnchorPos(toolbarPanelOrigPos, UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        enemySliderRect.DOAnchorPos(enemyHealthSliderOrigPos, UI_MOVE_DURATION).SetEase(Ease.InOutQuad);
+        characterWalk(enemyImage,  enemyImageOrigPos.x,  enemyImageOrigPos.y,  7, 30f, CHAR_WALK_DURATION, true);
+        characterWalk(playerImage, playerImageOrigPos.x, playerImageOrigPos.y, 7, 30f, CHAR_WALK_DURATION, true);
+
+        CanvasGroup canvasGroup = backgroundPanel.GetComponent<CanvasGroup>();
+        canvasGroup.DOKill();
+        canvasGroup.blocksRaycasts = true;   
+        canvasGroup.DOFade(1f, UI_MOVE_DURATION).SetEase(Ease.OutQuad);
+    }
 
     private void HideCombatUI ()
     {
@@ -470,23 +587,38 @@ public class UIManager : MonoBehaviour
         backgroundPanel.SetActive(false);   
     }
 
-    public void lootEnemy() 
+    public void lootEnemy()
     {
         playerController.canExplore = false;
-        lootPanel.gameObject.SetActive(true);
-        createLootCard(GearType.Weapon, combatManager.enemy.weapon.name, $"Deals 1 to {combatManager.enemy.weapon.weaponDie} Damage", combatManager.enemy.weapon); // adds the enemies weapon to the loot pool
-        createLootCard(GearType.Armor, combatManager.enemy.armor.name, $"Protects against 1 to {combatManager.enemy.armor.armorDie} Damage", combatManager.enemy.armor); // adds the enemies armor to the loot pool
+
+        createLootCard(GearType.Weapon, combatManager.enemy.weapon.name,
+            $"Deals 1 to {combatManager.enemy.weapon.weaponDie} Damage", combatManager.enemy.weapon);
+        createLootCard(GearType.Armor, combatManager.enemy.armor.name,
+            $"Protects against 1 to {combatManager.enemy.armor.armorDie} Damage", combatManager.enemy.armor);
+
+        lootCanvas.DOKill();
+
+        if (numLootCards == 0)
+        {
+            lootCanvas.alpha = 0f;
+            playerController.canExplore = true;
+            return;
+        }
+
+        lootCanvas.alpha = 0f;          // start from invisible every time
+        lootCanvas.DOFade(1f, 1f);
     }
 
     public void characterDeath(Image characterImage) {
-        int DEATH_DURATION = 2;
-        //SetPivotWithoutMoving(characterImage.rectTransform, new Vector2(0.5f, 0f));
 
         Sequence seq = DOTween.Sequence();
 
         seq.Append(characterImage.DOColor(Color.red, DEATH_DURATION));
         seq.Join(characterImage.rectTransform.DOLocalRotate(new Vector3(0, 0, -90f), DEATH_DURATION));
         seq.Append(characterImage.DOFade(0f, DEATH_DURATION));
+
+        seq.SetTarget(characterImage);            // lets characterImage.DOKill() find it
+        seq.SetLink(characterImage.gameObject);
     }
 
     private void SetPivotWithoutMoving(RectTransform rect, Vector2 newPivot)
@@ -503,16 +635,17 @@ public class UIManager : MonoBehaviour
 
     public void SendMessage(string message, int fontSize, Color fontColor, float xPosition, float yPositionOffset)
     {
-        // screen position presets
         Vector2 screenCenter = new Vector2(Screen.width / 2f, Screen.height / 2f);
-        Vector2 screenBottomCenter = new Vector2(Screen.width / 2f, -Screen.height);
-
         Vector2 startPosition = new Vector2(xPosition, -Screen.height - messageUI.bounds.size.y);
         Vector2 endPosition = new Vector2(xPosition, screenCenter.y + yPositionOffset);
 
         TMP_Text newMessage = Instantiate(messageUI, combatUI.transform);
 
-        // set text settings
+        // never let the message catch clicks
+        newMessage.raycastTarget = false;
+        foreach (var g in newMessage.GetComponentsInChildren<Graphic>(true))
+            g.raycastTarget = false;
+
         newMessage.gameObject.SetActive(true);
         newMessage.text = message;
         newMessage.fontSize = fontSize;
@@ -523,6 +656,8 @@ public class UIManager : MonoBehaviour
         seq.Append(newMessage.transform.DOMove(endPosition, UI_MOVE_DURATION).SetEase(Ease.InOutQuad));
         seq.AppendInterval(3f);
         seq.Append(newMessage.DOFade(0f, 0.5f));
+        seq.SetLink(newMessage.gameObject);
+        seq.OnComplete(() => Destroy(newMessage.gameObject)); // clean up the invisible clone
     }
 
 // -- CHARACTER UI --------------------
@@ -597,9 +732,10 @@ public class UIManager : MonoBehaviour
             deathUI.gameObject.SetActive(true);
             deathUI.DOKill();
             deathUI.alpha = 0;
+            audioManager.SetBackgroundMusic("WalkingHomeAtMidnight");
 
-            if (enemy.name == " ") {deathText.text = $"You Have Fallen to {enemy.name}!";}
-            else {deathText.text = "You have Fallen!";}
+            if (enemy.name == "") {deathText.text = "You have Fallen!";}
+            else {deathText.text = $"You Have Fallen to {enemy.name}!";}
 
             deathUI.DOFade(1f, 2f).OnComplete(() =>
             {
@@ -610,6 +746,80 @@ public class UIManager : MonoBehaviour
         }
     }
 
+// -- Victory UI --------------------
+
+    public void enableVictoryUI()
+    {
+        victoryUI.gameObject.SetActive(true);
+        victoryUI.DOKill();
+        victoryUI.alpha = 0;
+        dataManager.ResetData();
+        audioManager.SetBackgroundMusic("MerryOnTheMoor");
+
+        victoryUI.DOFade(1f, 2f).OnComplete(() =>
+        {
+            victoryUI.interactable = true;
+            victoryUI.blocksRaycasts = true;
+            victoryUI.alpha = 1;
+        });
+    }
+
+// -- Prologue UI --------------------
+
+    public void DisablePrologue(CanvasGroup prologue)
+    {
+    // Immediately stop clicks while it fades out
+    prologue.interactable = false;
+    prologue.blocksRaycasts = false;
+
+    prologue.DOFade(0f, 2f)
+        .SetUpdate(true) // Optional: keeps fading even if Time.timeScale is 0
+        .OnComplete(() =>
+        {
+            prologue.alpha = 0f;
+            audioManager.SetMusicWithHex(playerController.getHexNameFromLocation());
+            playerController.canExplore = true;
+            isPrologueActive = false;
+        });
+    }
+
+// -- Buttons UI --------------------
+
+    public void DisableButton(Button button)
+    {
+        foreach (Graphic graphic in button.GetComponentsInChildren<Graphic>())
+        {
+            graphic.raycastTarget = false;
+        }
+
+        CanvasGroup canvasGroup = button.GetComponent<CanvasGroup>();
+        canvasGroup.DOFade(.65f, 1f);
+    }
+
+    public void EnableButton(Button button)
+    {
+        foreach (Graphic graphic in button.GetComponentsInChildren<Graphic>())
+        {
+            graphic.raycastTarget = true;
+        }
+
+        CanvasGroup canvasGroup = button.GetComponent<CanvasGroup>();
+        canvasGroup.DOFade(1f, 1f);
+    }
+
+    public void EnableAllCombatButtons()
+    {
+        if (combatManager.enemy.name != "Slumbering Giant") {EnableButton(convinceButton);}
+        EnableButton(fleeButton);
+        EnableButton(combatButton);
+    }
+
+    public void DisableAllCombatButtons()
+    {
+        DisableButton(convinceButton);
+        DisableButton(fleeButton);
+        DisableButton(combatButton);
+    }
 }
 
 
