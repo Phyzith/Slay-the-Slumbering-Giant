@@ -654,7 +654,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Replaces your current weapon
+  m_text: Replaces your current gear
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 74b6bba4d14df2541a64857d26fe0a2b, type: 2}
   m_sharedMaterial: {fileID: -4575974339935324282, guid: 74b6bba4d14df2541a64857d26fe0a2b, type: 2}
